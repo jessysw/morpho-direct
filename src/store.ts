@@ -162,6 +162,16 @@ export class Store {
     if (r.changes !== 1) throw new ToolError('STATE', 'Cannot confirm this operation state.');
     this.event(id, state, { transaction: tx });
   }
+  attachPosition(id: string, observation: Record<string, unknown>) {
+    const result = this.db
+      .prepare(
+        "UPDATE plans SET outcome=json_set(outcome,'$.position_read',json(?)) WHERE id=? AND state IN ('succeeded','reverted')",
+      )
+      .run(JSON.stringify(observation), id);
+    if (result.changes !== 1)
+      throw new ToolError('STATE', 'Only confirmed operations can receive a position observation.');
+    this.event(id, 'position_read', observation);
+  }
   export(id: string) {
     this.db.exec('BEGIN IMMEDIATE');
     try {

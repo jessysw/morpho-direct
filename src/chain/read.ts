@@ -49,6 +49,7 @@ export type Snapshot = {
 };
 export function client(c: Config, logs = false): PublicClient {
   return createPublicClient({
+    cacheTime: 0,
     transport: http(rpcUrl(c, logs), { retryCount: 0, timeout: 15000 }),
   });
 }
@@ -56,6 +57,7 @@ export async function readSnapshot(
   c: Config,
   market: MarketKey,
   rpc: PublicClient = client(c),
+  clock: () => number = Date.now,
 ): Promise<Snapshot> {
   try {
     refuse(c.markets[market].enabled, 'Market is disabled.');
@@ -68,8 +70,8 @@ export async function readSnapshot(
       blockNumber: head.number > 2n ? head.number - 2n : head.number,
     });
     if (
-      BigInt(Math.floor(Date.now() / 1000)) - block.timestamp > 120n ||
-      block.timestamp > BigInt(Math.floor(Date.now() / 1000)) + 30n
+      BigInt(Math.floor(clock() / 1000)) - block.timestamp > 120n ||
+      block.timestamp > BigInt(Math.floor(clock() / 1000)) + 30n
     )
       throw new ToolError('CHAIN', 'RPC head is stale or has an invalid timestamp.');
     const blockNumber = block.number;
@@ -221,5 +223,13 @@ export function describeSnapshot(s: Snapshot) {
       ]),
     ),
     liquidity_usdc: decimal(s.liquidity, 6),
+    health:
+      s.debt === 0n
+        ? 'no-debt'
+        : ratio === null
+          ? 'unavailable'
+          : ratio >= s.params.lltv
+            ? 'liquidatable'
+            : 'healthy',
   };
 }

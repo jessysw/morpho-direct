@@ -1,0 +1,36 @@
+name: Pinned Base fork
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  fork:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - name: Install verified Anvil binary
+        shell: bash
+        run: |
+          mkdir -p "$RUNNER_TEMP/morpho-foundry"
+          cd "$RUNNER_TEMP/morpho-foundry"
+          curl --fail --location --retry 3 --output foundry.tar.gz https://github.com/foundry-rs/foundry/releases/download/v1.10.1/foundry_v1.10.1_linux_amd64.tar.gz
+          echo '577ba5548f74748c7e75bd324a98084b8812b1a34001b5c9527c832975ad06bc  foundry.tar.gz' | sha256sum --check
+          tar -xzf foundry.tar.gz anvil
+          echo "ANVIL_BIN=$RUNNER_TEMP/morpho-foundry/anvil" >> "$GITHUB_ENV"
+      - name: Execute only on local fork
+        run: npm run test:fork
+        env:
+          # Optional private archive RPC. The script defaults to the public Base RPC.
+          MORPHO_DIRECT_FORK_URL: ${{ secrets.MORPHO_DIRECT_FORK_URL }}
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: pinned-fork-evidence
+          path: artifacts/fork-results.json
+          if-no-files-found: error
+          retention-days: 30

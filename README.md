@@ -4,7 +4,7 @@
 
 [![Checks](https://github.com/jessysw/morpho-direct/actions/workflows/ci.yml/badge.svg)](https://github.com/jessysw/morpho-direct/actions/workflows/ci.yml)
 
-**Development preview (`0.1.0-dev.0`).** This TypeScript implementation is not audited and has not completed a real-funds round trip. Do not treat successful tests as a production safety guarantee. There is no npm release yet; use the source installation below. See [verification status](docs/verification/README.md).
+**Development preview (`0.1.0-dev.1`).** This TypeScript implementation is not audited and has not completed a real-funds round trip. Do not treat successful tests as a production safety guarantee. There is no npm release yet; use the source installation below. See [verification status](docs/verification/README.md).
 
 ## Why this exists
 
@@ -72,6 +72,8 @@ morpho-direct plan repay --market cbbtc-usdc --amount 250
 morpho-direct plan close --market cbbtc-usdc
 ```
 
+Machine output uses `schema: "morpho-direct/v1"` and a `kind` discriminator; published [JSON schemas](schemas/) cover CLI and MCP results. Funding refusals include exact required, available and missing amounts.
+
 Each `plan` returns an immutable plan ID, exact calls, fund flows, projected LTV, liquidation price, expiry and simulation result. `approve` prints a private local URL to the human terminal. Review the page, authenticate with your own CDP project, type the plan suffix, and click **Approve & sign**. No terminal `--yes` bypass exists.
 
 Other actions: `plan add-collateral`, `plan withdraw`, and `plan repay --amount all --withdraw all`. Default receivers are your own account. Named external receivers must be configured with permitted assets. With a WETH position, an ETH receiver triggers withdraw → unwrap → send; the default self receiver keeps WETH.
@@ -114,18 +116,20 @@ morpho-direct confirm PLAN_ID --user-op 0xUSER_OPERATION_HASH
 morpho-direct confirm PLAN_ID --tx 0xTRANSACTION_HASH
 ```
 
-Confirmation verifies the account, exact batch, canonical receipt and EntryPoint event; it waits for three block inclusions. It never retries a financial operation. There is intentionally no automatic “reset unknown and resend” command. See [recovery limits](docs/design.md).
+Repeated `approve` on a submitted or uncertain operation reconciles its status without signing again. Confirmation records the resulting position (or a separate read-unavailable result); a later RPC failure does not erase a proven transaction outcome. It verifies the account, exact batch, canonical receipt and EntryPoint event; it waits for three block inclusions. It never retries a financial operation. There is intentionally no automatic “reset unknown and resend” command. See [recovery limits](docs/design.md).
 
 ## Develop
 
 ```sh
 npm run check          # types, lint, offline unit/integration tests, browser bundle
 npm run test:browser   # local mock wallet flow + real bundle rendering; no real signing
+npm run test:package   # install tarball in an isolated consumer; no publication
 npm audit
-npm pack --dry-run --ignore-scripts
+# Optional: install Anvil v1.10.1, then run the pinned local fork:
+ANVIL_BIN=/absolute/path/to/anvil npm run test:fork
 ```
 
-Tests cross-check integer debt and interest calculations against the official Morpho SDK. They cover reducing risk above policy limits, allowances, ETH wrapping, concurrency, failed simulations, MCP protocol behavior and loopback request validation. They do not substitute for fork tests, an audit, or a user-authorized live verification.
+Tests cross-check integer debt and interest calculations against the official Morpho SDK. They cover reducing risk above policy limits, allowances, ETH wrapping, concurrency, failed simulations, MCP protocol behavior and loopback request validation. The pinned Base-fork suite executes both market lifecycles against real forked contracts, including signed EntryPoint validation, share repayment and atomic rollback. None of these tests substitutes for an audit or user-authorized live CDP verification. See the [design acceptance matrix](docs/acceptance.md) and [release procedure](docs/releasing.md).
 
 [Design](docs/design.md) · [Configuration](docs/configuration.md) · [Security model](docs/security-model.md) · [SDK dependency notes](docs/cdp-sdk-patch.md) · [Verification](docs/verification/README.md)
 

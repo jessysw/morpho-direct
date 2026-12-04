@@ -1,0 +1,1301 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "anyOf": [
+    {
+      "type": "object",
+      "properties": {
+        "schema": {
+          "type": "string",
+          "const": "morpho-direct/v1"
+        },
+        "kind": {
+          "type": "string",
+          "const": "help"
+        },
+        "data": {
+          "type": "object",
+          "properties": {
+            "help": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "help"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "schema",
+        "kind",
+        "data"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "schema": {
+          "type": "string",
+          "const": "morpho-direct/v1"
+        },
+        "kind": {
+          "type": "string",
+          "const": "init"
+        },
+        "data": {
+          "type": "object",
+          "properties": {
+            "config": {
+              "type": "string"
+            },
+            "next": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "config",
+            "next"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "schema",
+        "kind",
+        "data"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "schema": {
+          "type": "string",
+          "const": "morpho-direct/v1"
+        },
+        "kind": {
+          "type": "string",
+          "const": "markets"
+        },
+        "data": {
+          "$ref": "#/$defs/__schema0"
+        }
+      },
+      "required": [
+        "schema",
+        "kind",
+        "data"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "schema": {
+          "type": "string",
+          "const": "morpho-direct/v1"
+        },
+        "kind": {
+          "type": "string",
+          "const": "status"
+        },
+        "data": {
+          "$ref": "#/$defs/__schema0"
+        }
+      },
+      "required": [
+        "schema",
+        "kind",
+        "data"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "schema": {
+          "type": "string",
+          "const": "morpho-direct/v1"
+        },
+        "kind": {
+          "type": "string",
+          "const": "plan"
+        },
+        "data": {
+          "$ref": "#/$defs/__schema6"
+        }
+      },
+      "required": [
+        "schema",
+        "kind",
+        "data"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "schema": {
+          "type": "string",
+          "const": "morpho-direct/v1"
+        },
+        "kind": {
+          "type": "string",
+          "const": "show"
+        },
+        "data": {
+          "$ref": "#/$defs/__schema6"
+        }
+      },
+      "required": [
+        "schema",
+        "kind",
+        "data"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "schema": {
+          "type": "string",
+          "const": "morpho-direct/v1"
+        },
+        "kind": {
+          "type": "string",
+          "const": "approve"
+        },
+        "data": {
+          "$ref": "#/$defs/__schema6"
+        }
+      },
+      "required": [
+        "schema",
+        "kind",
+        "data"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "schema": {
+          "type": "string",
+          "const": "morpho-direct/v1"
+        },
+        "kind": {
+          "type": "string",
+          "const": "confirm"
+        },
+        "data": {
+          "$ref": "#/$defs/__schema6"
+        }
+      },
+      "required": [
+        "schema",
+        "kind",
+        "data"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "schema": {
+          "type": "string",
+          "const": "morpho-direct/v1"
+        },
+        "kind": {
+          "type": "string",
+          "const": "ops"
+        },
+        "data": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/__schema6"
+          }
+        }
+      },
+      "required": [
+        "schema",
+        "kind",
+        "data"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "schema": {
+          "type": "string",
+          "const": "morpho-direct/v1"
+        },
+        "kind": {
+          "type": "string",
+          "const": "export"
+        },
+        "data": {
+          "anyOf": [
+            {
+              "type": "object",
+              "properties": {
+                "plan": {
+                  "$ref": "#/$defs/__schema7"
+                },
+                "state": {
+                  "$ref": "#/$defs/__schema12"
+                },
+                "simulation": {
+                  "$ref": "#/$defs/__schema13"
+                },
+                "user_op_hash": {
+                  "$ref": "#/$defs/__schema14"
+                },
+                "tx_hash": {
+                  "$ref": "#/$defs/__schema15"
+                },
+                "start_block": {
+                  "$ref": "#/$defs/__schema16"
+                },
+                "attempt_key": {
+                  "$ref": "#/$defs/__schema17"
+                },
+                "outcome": {
+                  "$ref": "#/$defs/__schema18"
+                },
+                "execute_batch": {
+                  "$ref": "#/$defs/__schema11"
+                },
+                "warning": {
+                  "type": "string"
+                },
+                "calls": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/$defs/__schema10"
+                  }
+                },
+                "chain_id": {
+                  "type": "number",
+                  "const": 8453
+                },
+                "account": {
+                  "$ref": "#/$defs/__schema2"
+                }
+              },
+              "required": [
+                "plan",
+                "state",
+                "simulation",
+                "user_op_hash",
+                "tx_hash",
+                "start_block",
+                "attempt_key",
+                "outcome",
+                "execute_batch",
+                "warning",
+                "calls",
+                "chain_id",
+                "account"
+              ],
+              "additionalProperties": {
+                "$ref": "#/$defs/__schema19"
+              }
+            },
+            {
+              "type": "object",
+              "properties": {
+                "file": {
+                  "type": "string"
+                },
+                "state": {
+                  "type": "string",
+                  "const": "exported"
+                }
+              },
+              "required": [
+                "file",
+                "state"
+              ],
+              "additionalProperties": false
+            }
+          ]
+        }
+      },
+      "required": [
+        "schema",
+        "kind",
+        "data"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "schema": {
+          "type": "string",
+          "const": "morpho-direct/v1"
+        },
+        "kind": {
+          "type": "string",
+          "const": "doctor"
+        },
+        "data": {
+          "type": "object",
+          "properties": {
+            "config": {
+              "type": "string"
+            },
+            "account": {
+              "$ref": "#/$defs/__schema2"
+            },
+            "chain_id": {
+              "type": "number",
+              "const": 8453
+            },
+            "deployed": {
+              "type": "boolean"
+            },
+            "signer": {
+              "type": "string",
+              "enum": [
+                "cdp-embedded",
+                "unsigned-export"
+              ]
+            },
+            "approval_origin": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "note": {
+              "type": "string"
+            },
+            "markets": {
+              "$ref": "#/$defs/__schema0"
+            }
+          },
+          "required": [
+            "config",
+            "account",
+            "chain_id",
+            "deployed",
+            "signer",
+            "approval_origin",
+            "note",
+            "markets"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "schema",
+        "kind",
+        "data"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "schema": {
+          "type": "string",
+          "const": "morpho-direct/v1"
+        },
+        "kind": {
+          "type": "string",
+          "const": "list_markets"
+        },
+        "data": {
+          "$ref": "#/$defs/__schema0"
+        }
+      },
+      "required": [
+        "schema",
+        "kind",
+        "data"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "schema": {
+          "type": "string",
+          "const": "morpho-direct/v1"
+        },
+        "kind": {
+          "type": "string",
+          "const": "get_account"
+        },
+        "data": {
+          "type": "object",
+          "properties": {
+            "account": {
+              "$ref": "#/$defs/__schema2"
+            },
+            "gas_reserve_eth": {
+              "$ref": "#/$defs/__schema5"
+            },
+            "markets": {
+              "$ref": "#/$defs/__schema0"
+            }
+          },
+          "required": [
+            "account",
+            "gas_reserve_eth",
+            "markets"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "schema",
+        "kind",
+        "data"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "schema": {
+          "type": "string",
+          "const": "morpho-direct/v1"
+        },
+        "kind": {
+          "type": "string",
+          "const": "get_position"
+        },
+        "data": {
+          "$ref": "#/$defs/__schema0"
+        }
+      },
+      "required": [
+        "schema",
+        "kind",
+        "data"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "schema": {
+          "type": "string",
+          "const": "morpho-direct/v1"
+        },
+        "kind": {
+          "type": "string",
+          "const": "plan_borrow"
+        },
+        "data": {
+          "$ref": "#/$defs/__schema6"
+        }
+      },
+      "required": [
+        "schema",
+        "kind",
+        "data"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "schema": {
+          "type": "string",
+          "const": "morpho-direct/v1"
+        },
+        "kind": {
+          "type": "string",
+          "const": "plan_repay"
+        },
+        "data": {
+          "$ref": "#/$defs/__schema6"
+        }
+      },
+      "required": [
+        "schema",
+        "kind",
+        "data"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "schema": {
+          "type": "string",
+          "const": "morpho-direct/v1"
+        },
+        "kind": {
+          "type": "string",
+          "const": "plan_add_collateral"
+        },
+        "data": {
+          "$ref": "#/$defs/__schema6"
+        }
+      },
+      "required": [
+        "schema",
+        "kind",
+        "data"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "schema": {
+          "type": "string",
+          "const": "morpho-direct/v1"
+        },
+        "kind": {
+          "type": "string",
+          "const": "plan_withdraw_collateral"
+        },
+        "data": {
+          "$ref": "#/$defs/__schema6"
+        }
+      },
+      "required": [
+        "schema",
+        "kind",
+        "data"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "schema": {
+          "type": "string",
+          "const": "morpho-direct/v1"
+        },
+        "kind": {
+          "type": "string",
+          "const": "plan_close"
+        },
+        "data": {
+          "$ref": "#/$defs/__schema6"
+        }
+      },
+      "required": [
+        "schema",
+        "kind",
+        "data"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "schema": {
+          "type": "string",
+          "const": "morpho-direct/v1"
+        },
+        "kind": {
+          "type": "string",
+          "const": "get_plan"
+        },
+        "data": {
+          "$ref": "#/$defs/__schema6"
+        }
+      },
+      "required": [
+        "schema",
+        "kind",
+        "data"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "schema": {
+          "type": "string",
+          "const": "morpho-direct/v1"
+        },
+        "kind": {
+          "type": "string",
+          "const": "request_approval"
+        },
+        "data": {
+          "type": "object",
+          "properties": {
+            "plan_id": {
+              "$ref": "#/$defs/__schema8"
+            },
+            "approve_command": {
+              "type": "string"
+            },
+            "expires_at": {
+              "type": "string",
+              "format": "date-time",
+              "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+            },
+            "instruction": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "plan_id",
+            "approve_command",
+            "expires_at",
+            "instruction"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "schema",
+        "kind",
+        "data"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "schema": {
+          "type": "string",
+          "const": "morpho-direct/v1"
+        },
+        "kind": {
+          "type": "string",
+          "const": "list_operations"
+        },
+        "data": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/__schema6"
+          }
+        }
+      },
+      "required": [
+        "schema",
+        "kind",
+        "data"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "schema": {
+          "type": "string",
+          "const": "morpho-direct/v1"
+        },
+        "kind": {
+          "type": "string",
+          "const": "get_operation_status"
+        },
+        "data": {
+          "$ref": "#/$defs/__schema6"
+        }
+      },
+      "required": [
+        "schema",
+        "kind",
+        "data"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "schema": {
+          "type": "string",
+          "const": "morpho-direct/v1"
+        },
+        "error": {
+          "type": "object",
+          "properties": {
+            "code": {
+              "type": "string",
+              "enum": [
+                "REFUSED",
+                "SIMULATION_FAILED",
+                "CONFIG",
+                "CHAIN",
+                "STATE",
+                "INTERNAL"
+              ]
+            },
+            "message": {
+              "type": "string"
+            },
+            "details": {
+              "type": "object",
+              "propertyNames": {
+                "type": "string"
+              },
+              "additionalProperties": {}
+            }
+          },
+          "required": [
+            "code",
+            "message"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "schema",
+        "error"
+      ],
+      "additionalProperties": false
+    }
+  ],
+  "$defs": {
+    "__schema0": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "market": {
+            "$ref": "#/$defs/__schema1"
+          },
+          "account": {
+            "$ref": "#/$defs/__schema2"
+          },
+          "block": {
+            "$ref": "#/$defs/__schema3"
+          },
+          "block_hash": {
+            "$ref": "#/$defs/__schema4"
+          },
+          "collateral_asset": {
+            "type": "string",
+            "enum": [
+              "cbBTC",
+              "WETH"
+            ]
+          },
+          "collateral": {
+            "$ref": "#/$defs/__schema5"
+          },
+          "debt_usdc": {
+            "$ref": "#/$defs/__schema5"
+          },
+          "ltv": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/__schema5"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "lltv": {
+            "$ref": "#/$defs/__schema5"
+          },
+          "oracle_price_usdc": {
+            "$ref": "#/$defs/__schema5"
+          },
+          "liquidation_price_usdc": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/__schema5"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "borrow_apr": {
+            "$ref": "#/$defs/__schema5"
+          },
+          "rate_convention": {
+            "type": "string"
+          },
+          "balances": {
+            "type": "object",
+            "properties": {
+              "USDC": {
+                "$ref": "#/$defs/__schema5"
+              },
+              "cbBTC": {
+                "$ref": "#/$defs/__schema5"
+              },
+              "WETH": {
+                "$ref": "#/$defs/__schema5"
+              },
+              "ETH": {
+                "$ref": "#/$defs/__schema5"
+              }
+            },
+            "required": [
+              "USDC",
+              "cbBTC",
+              "WETH",
+              "ETH"
+            ],
+            "additionalProperties": false
+          },
+          "liquidity_usdc": {
+            "$ref": "#/$defs/__schema5"
+          },
+          "health": {
+            "type": "string",
+            "enum": [
+              "no-debt",
+              "healthy",
+              "liquidatable",
+              "unavailable"
+            ]
+          }
+        },
+        "required": [
+          "market",
+          "account",
+          "block",
+          "block_hash",
+          "collateral_asset",
+          "collateral",
+          "debt_usdc",
+          "ltv",
+          "lltv",
+          "oracle_price_usdc",
+          "liquidation_price_usdc",
+          "borrow_apr",
+          "rate_convention",
+          "balances",
+          "liquidity_usdc",
+          "health"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "__schema1": {
+      "type": "string",
+      "enum": [
+        "cbbtc-usdc",
+        "weth-usdc"
+      ]
+    },
+    "__schema2": {
+      "type": "string",
+      "pattern": "^0x[0-9a-fA-F]{40}$"
+    },
+    "__schema3": {
+      "type": "string",
+      "pattern": "^\\d+$"
+    },
+    "__schema4": {
+      "type": "string",
+      "pattern": "^0x[0-9a-fA-F]{64}$"
+    },
+    "__schema5": {
+      "type": "string",
+      "pattern": "^\\d+(\\.\\d+)?$"
+    },
+    "__schema6": {
+      "type": "object",
+      "properties": {
+        "plan": {
+          "$ref": "#/$defs/__schema7"
+        },
+        "state": {
+          "$ref": "#/$defs/__schema12"
+        },
+        "simulation": {
+          "$ref": "#/$defs/__schema13"
+        },
+        "user_op_hash": {
+          "$ref": "#/$defs/__schema14"
+        },
+        "tx_hash": {
+          "$ref": "#/$defs/__schema15"
+        },
+        "start_block": {
+          "$ref": "#/$defs/__schema16"
+        },
+        "attempt_key": {
+          "$ref": "#/$defs/__schema17"
+        },
+        "outcome": {
+          "$ref": "#/$defs/__schema18"
+        }
+      },
+      "required": [
+        "plan",
+        "state",
+        "simulation",
+        "user_op_hash",
+        "tx_hash",
+        "start_block",
+        "attempt_key",
+        "outcome"
+      ],
+      "additionalProperties": {
+        "$ref": "#/$defs/__schema19"
+      }
+    },
+    "__schema7": {
+      "type": "object",
+      "properties": {
+        "schema": {
+          "type": "string",
+          "const": "morpho-direct/plan/v1"
+        },
+        "plan_id": {
+          "$ref": "#/$defs/__schema8"
+        },
+        "created_at": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+        },
+        "expires_at": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+        },
+        "chain_id": {
+          "type": "number",
+          "const": 8453
+        },
+        "account": {
+          "$ref": "#/$defs/__schema2"
+        },
+        "market": {
+          "$ref": "#/$defs/__schema1"
+        },
+        "block": {
+          "$ref": "#/$defs/__schema3"
+        },
+        "block_hash": {
+          "$ref": "#/$defs/__schema4"
+        },
+        "source": {
+          "type": "string",
+          "enum": [
+            "cli",
+            "mcp"
+          ]
+        },
+        "intent": {
+          "type": "object",
+          "properties": {
+            "action": {
+              "type": "string",
+              "enum": [
+                "borrow",
+                "repay",
+                "add-collateral",
+                "withdraw",
+                "close"
+              ]
+            },
+            "market": {
+              "type": "string",
+              "enum": [
+                "cbbtc-usdc",
+                "weth-usdc"
+              ]
+            },
+            "amount": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/__schema9"
+                },
+                {
+                  "type": "string",
+                  "const": "all"
+                }
+              ]
+            },
+            "add_collateral": {
+              "$ref": "#/$defs/__schema9"
+            },
+            "withdraw": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/__schema9"
+                },
+                {
+                  "type": "string",
+                  "const": "all"
+                }
+              ]
+            },
+            "to": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9-]{0,63}$"
+            }
+          },
+          "required": [
+            "action",
+            "market"
+          ],
+          "additionalProperties": false
+        },
+        "calls": {
+          "minItems": 1,
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/__schema10"
+          }
+        },
+        "flows": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "asset": {
+                "type": "string",
+                "enum": [
+                  "USDC",
+                  "cbBTC",
+                  "WETH",
+                  "ETH"
+                ]
+              },
+              "amount": {
+                "$ref": "#/$defs/__schema5"
+              },
+              "from": {
+                "type": "string"
+              },
+              "to": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "asset",
+              "amount",
+              "from",
+              "to"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "projection": {
+          "type": "object",
+          "properties": {
+            "ltv_before": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/__schema5"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "ltv_after": {
+              "$ref": "#/$defs/__schema5"
+            },
+            "lltv": {
+              "$ref": "#/$defs/__schema5"
+            },
+            "liquidation_price_after": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/__schema5"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "risk": {
+              "type": "string",
+              "enum": [
+                "increasing",
+                "reducing",
+                "unchanged"
+              ]
+            }
+          },
+          "required": [
+            "ltv_before",
+            "ltv_after",
+            "lltv",
+            "liquidation_price_after",
+            "risk"
+          ],
+          "additionalProperties": false
+        },
+        "warnings": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "schema",
+        "plan_id",
+        "created_at",
+        "expires_at",
+        "chain_id",
+        "account",
+        "market",
+        "block",
+        "block_hash",
+        "source",
+        "intent",
+        "calls",
+        "flows",
+        "projection",
+        "warnings"
+      ],
+      "additionalProperties": false
+    },
+    "__schema8": {
+      "type": "string",
+      "pattern": "^pln_[0-9a-f]{64}$"
+    },
+    "__schema9": {
+      "type": "string",
+      "maxLength": 100,
+      "pattern": "^\\d+(\\.\\d+)?$"
+    },
+    "__schema10": {
+      "type": "object",
+      "properties": {
+        "to": {
+          "$ref": "#/$defs/__schema2"
+        },
+        "value": {
+          "$ref": "#/$defs/__schema3"
+        },
+        "data": {
+          "$ref": "#/$defs/__schema11"
+        },
+        "label": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "to",
+        "value",
+        "data",
+        "label"
+      ],
+      "additionalProperties": false
+    },
+    "__schema11": {
+      "type": "string",
+      "pattern": "^0x([0-9a-fA-F]{2})*$"
+    },
+    "__schema12": {
+      "type": "string",
+      "enum": [
+        "planned",
+        "simulated",
+        "refused",
+        "expired",
+        "cancelled",
+        "submitting",
+        "submitted",
+        "unknown",
+        "succeeded",
+        "reverted",
+        "exported"
+      ]
+    },
+    "__schema13": {
+      "anyOf": [
+        {
+          "type": "object",
+          "properties": {
+            "ok": {
+              "type": "boolean",
+              "const": true
+            },
+            "block": {
+              "$ref": "#/$defs/__schema3"
+            },
+            "gas": {
+              "$ref": "#/$defs/__schema3"
+            },
+            "gas_limit_override": {
+              "$ref": "#/$defs/__schema3"
+            },
+            "checked_at": {
+              "type": "string",
+              "format": "date-time",
+              "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+            }
+          },
+          "required": [
+            "ok",
+            "block",
+            "gas",
+            "gas_limit_override",
+            "checked_at"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "__schema14": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/__schema4"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "__schema15": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/__schema4"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "__schema16": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/__schema3"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "__schema17": {
+      "anyOf": [
+        {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "__schema18": {
+      "anyOf": [
+        {
+          "type": "object",
+          "propertyNames": {
+            "type": "string"
+          },
+          "additionalProperties": {}
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "__schema19": {}
+  },
+  "$id": "urn:morpho-direct:output:v1"
+}

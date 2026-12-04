@@ -1,0 +1,25 @@
+{
+  "kind": "local-fork-only",
+  "runtime_fingerprint": "914115ee8fe83ec782d4e7993347e36a96c56eef687d679ed53b755a72e5e0c1",
+  "tested_at": "2026-12-04T18:03:30.718Z",
+  "anvil": "anvil/v1.10.1",
+  "fork": {
+    "number": 66063198,
+    "hash": "0xc3d3e4437311eac084231d95feb6e464d101093cf5686eb8ba71e1e9a39b96e1"
+  },
+  "upstream_transactions": 0,
+  "checks": [
+    "pinned Base block, official wallet factory, fresh locally owned wallet",
+    "cbbtc-usdc: signed EntryPoint UserOperation, crash/lost-callback recovery, repeat approval reconciliation",
+    "cbbtc-usdc: accrued debt exactly matches real Morpho accrueInterest at the same block",
+    "cbbtc-usdc: accrued debt, partial repayment, collateral addition and withdrawal",
+    "cbbtc-usdc: successful receipt with failed UserOperation is recorded reverted",
+    "cbbtc-usdc: close leaves zero debt/shares/collateral and no residual USDC allowance",
+    "weth-usdc: signed EntryPoint UserOperation, crash/lost-callback recovery, repeat approval reconciliation",
+    "weth-usdc: accrued debt exactly matches real Morpho accrueInterest at the same block",
+    "weth-usdc: accrued debt, partial repayment, collateral addition and withdrawal",
+    "weth-usdc: successful receipt with failed UserOperation is recorded reverted",
+    "weth-usdc: close leaves zero debt/shares/collateral and no residual USDC allowance; unwrap sends exact native ETH",
+    "failed batch refuses simulation and atomically rolls back all earlier calls"
+  ]
+}

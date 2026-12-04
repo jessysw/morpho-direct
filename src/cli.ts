@@ -10,6 +10,7 @@ import { MARKETS, type MarketKey } from './chain/registry.js';
 import { batchCalldata } from './simulate.js';
 import { startMcp } from './mcp.js';
 import { startApproval } from './approval/server.js';
+import { response, humanOutput, type OutputKind } from './output.js';
 
 const HELP = `morpho-direct — local Morpho borrowing on Base (experimental)
 
@@ -36,10 +37,10 @@ No author-hosted service, telemetry, Coinbase transfer API or private key storag
 `;
 let store: Store | undefined;
 let json = process.argv.includes('--json');
+let outputKind: OutputKind = 'help';
 function output(data: unknown) {
-  process.stdout.write(
-    `${JSON.stringify({ schema: 'morpho-direct/v1', data }, null, json ? undefined : 2)}\n`,
-  );
+  const envelope = response(outputKind, data);
+  process.stdout.write(`${json ? JSON.stringify(envelope) : humanOutput(outputKind, data)}\n`);
 }
 try {
   const { values: v, positionals: p } = parseArgs({
@@ -63,6 +64,7 @@ try {
   });
   json = Boolean(v.json);
   const command = p[0] ?? 'help';
+  outputKind = v.help ? 'help' : (command as OutputKind);
   if (v.help || command === 'help') {
     if (json) output({ help: HELP });
     else process.stdout.write(HELP);
@@ -87,7 +89,7 @@ try {
     for (const key of Object.keys(v))
       if (!['json', 'help', 'config', 'env-file', ...extra[command]!].includes(key))
         throw new ToolError('CONFIG', 'Option is not supported by this command.');
-    if (v['env-file']) privateEnvFile(v['env-file']);
+    if (v['env-file']) privateEnvFile(v['env-file'], v.config);
     if (command === 'init')
       output({
         config: initConfig(v.config),
@@ -150,7 +152,7 @@ try {
             const exported = await service.export(id!);
             const data = { ...exported, execute_batch: batchCalldata(exported.plan) };
             if (v.out) {
-              writeFileSync(v.out, JSON.stringify({ schema: 'morpho-direct/v1', data }, null, 2), {
+              writeFileSync(v.out, JSON.stringify(response('export', data), null, 2), {
                 flag: 'wx',
                 mode: 0o600,
               });
@@ -162,6 +164,11 @@ try {
             output(await service.confirm(id!, v.tx, v['user-op']));
             break;
           case 'approve': {
+            const previous = await service.reconcileApproval(id!);
+            if (previous) {
+              output(previous);
+              break;
+            }
             if (json || !process.stdin.isTTY)
               throw new ToolError(
                 'REFUSED',
@@ -185,7 +192,16 @@ try {
     }
   }
 } catch (e) {
-  const error = safeError(e);
+  let cause = e;
+  if (
+    e &&
+    typeof e === 'object' &&
+    'code' in e &&
+    typeof e.code === 'string' &&
+    e.code.startsWith('ERR_PARSE_ARGS_')
+  )
+    cause = new ToolError('CONFIG', 'Invalid command arguments. Run --help.');
+  const error = safeError(cause);
   const result = JSON.stringify({ schema: 'morpho-direct/v1', error });
   (json ? process.stdout : process.stderr).write(`${result}\n`);
   process.exitCode =

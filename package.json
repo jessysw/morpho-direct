@@ -1,6 +1,6 @@
 {
   "name": "morpho-direct",
-  "version": "0.1.0-dev.0",
+  "version": "0.1.0-dev.1",
   "private": true,
   "description": "Local-first Morpho borrowing on Base. CLI and read/plan-only MCP; user-controlled signing.",
   "type": "module",
@@ -26,16 +26,22 @@
     "NOTICE",
     "THIRD_PARTY_NOTICES.md",
     "docs",
-    "examples"
+    "examples",
+    "schemas",
+    "SECURITY.md",
+    "CONTRIBUTING.md"
   ],
   "scripts": {
-    "build": "tsc && node scripts/build-browser.mjs && node scripts/collect-licenses.mjs",
+    "build": "node scripts/clean-build.mjs && tsc && node scripts/build-schemas.mjs && node scripts/build-browser.mjs && node scripts/collect-licenses.mjs",
     "typecheck": "tsc --noEmit && tsc -p tsconfig.test.json",
-    "test": "vitest run",
+    "test": "npm run build && vitest run",
     "lint": "biome check src test scripts",
-    "check": "npm run typecheck && npm run lint && npm test && npm run build",
+    "check": "npm run typecheck && npm run lint && npm test",
     "prepack": "npm run build",
-    "test:browser": "node scripts/browser-test.mjs"
+    "test:browser": "node scripts/browser-test.mjs",
+    "test:fork": "npm run build && node scripts/fork-test.mjs",
+    "test:package": "npm run build && node scripts/package-test.mjs",
+    "release:check": "node scripts/release-check.mjs"
   },
   "dependencies": {
     "@coinbase/cdp-core": "0.0.133",
@@ -50,6 +56,7 @@
     "@morpho-org/blue-sdk": "8.4.2",
     "@playwright/test": "1.65.2",
     "@types/node": "24.10.1",
+    "ajv": "8.20.0",
     "esbuild": "0.28.2",
     "typescript": "5.9.3",
     "vitest": "5.1.2"

@@ -1,4 +1,4 @@
-import { readFileSync, mkdirSync, writeFileSync, statSync } from 'node:fs';
+import { readFileSync, mkdirSync, writeFileSync, statSync, existsSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { parse } from '@iarna/toml';
@@ -197,11 +197,18 @@ export function initConfig(path?: string): string {
   }
   return dest;
 }
-export function privateEnvFile(path: string): void {
+export function privateEnvFile(path: string, configFile?: string): void {
   try {
     if ((statSync(path).mode & 0o077) !== 0) throw new Error();
+    if (
+      existsSync(configPath(configFile)) &&
+      dirname(resolve(path)) === dirname(configPath(configFile)) &&
+      (statSync(configPath(configFile)).mode & 0o077) !== 0
+    )
+      throw new ToolError('CONFIG', 'Config beside an env file must be owner-only (chmod 600).');
     process.loadEnvFile(path);
-  } catch {
+  } catch (error) {
+    if (error instanceof ToolError) throw error;
     throw new ToolError(
       'CONFIG',
       'Explicit env file must exist and be readable only by its owner (chmod 600).',

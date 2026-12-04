@@ -2,13 +2,13 @@ import { build } from 'esbuild';
 import { readFile, mkdir, copyFile, writeFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import { dirname, join } from 'node:path';
+import { patchGasOverride, CDP_VERSION } from './cdp-patch.mjs';
 const require = createRequire(import.meta.url);
 const packagePath = require.resolve('@coinbase/cdp-core/package.json');
 const pkg = JSON.parse(await readFile(packagePath, 'utf8'));
-if (pkg.version !== '0.0.133')
+if (pkg.version !== CDP_VERSION)
   throw new Error('Review the gas override patch before upgrading CDP.');
 let patched = 0;
-const needle = 'value: String(e.value ?? 0n),\n          data: e.data ?? "0x"';
 await mkdir('dist/approval', { recursive: true });
 const result = await build({
   entryPoints: ['src/approval/page.ts'],
@@ -27,14 +27,9 @@ const result = await build({
       setup(b) {
         b.onLoad({ filter: /@coinbase\/cdp-core\/dist\/esm\/index\.web37\.js$/ }, async (args) => {
           const code = await readFile(args.path, 'utf8');
-          if (!code.includes(needle))
-            throw new Error('CDP call mapping changed: manually review gas override forwarding.');
           patched++;
           return {
-            contents: code.replace(
-              needle,
-              `${needle},\n          ...(e.overrideGasLimit ? { overrideGasLimit: String(e.overrideGasLimit) } : {})`,
-            ),
+            contents: patchGasOverride(code, pkg.version),
             loader: 'js',
             resolveDir: dirname(args.path),
           };

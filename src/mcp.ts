@@ -1,3 +1,4 @@
+import { createRequire } from 'node:module';
 import { Server } from '@modelcontextprotocol/sdk/server/index.js';
 import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';
 import { CallToolRequestSchema, ListToolsRequestSchema } from '@modelcontextprotocol/sdk/types.js';
@@ -5,6 +6,7 @@ import { z } from 'zod';
 import { safeError, ToolError } from './errors.js';
 import { intentSchema, type Intent } from './plan.js';
 import type { Service } from './service.js';
+import { response, type OutputKind } from './output.js';
 
 const planId = z.string().regex(/^pln_[a-f0-9]{64}$/);
 const market = z.enum(['cbbtc-usdc', 'weth-usdc']);
@@ -61,6 +63,10 @@ export const MCP_TOOLS = Object.entries(schemas).map(([name, schema]) => ({
   },
 }));
 export async function dispatchTool(service: Service, name: string, args: unknown) {
+  service.store.event(null, 'mcp_call', {
+    tool: Object.hasOwn(schemas, name) ? name : 'unknown',
+    source: 'mcp',
+  });
   if (!Object.hasOwn(schemas, name))
     throw new ToolError('REFUSED', 'Unknown tool. No signing, sending or execution tool exists.');
   const tool = name as ToolName;
@@ -68,14 +74,17 @@ export async function dispatchTool(service: Service, name: string, args: unknown
   if (!parsed.success)
     throw new ToolError('REFUSED', 'Invalid tool arguments. Use the advertised schema.');
   const data = parsed.data as { market?: Intent['market']; plan_id?: string; limit?: number };
-  service.store.event(data.plan_id ?? null, 'mcp_call', { tool });
   const action = actions[tool];
   if (action) return service.plan({ ...parsed.data, action } as Intent, 'mcp');
   switch (tool) {
     case 'list_markets':
       return service.status();
     case 'get_account':
-      return { account: service.config.signer.account, markets: await service.status() };
+      return {
+        account: service.config.signer.account,
+        gas_reserve_eth: service.config.limits.gas_reserve_eth,
+        markets: await service.status(),
+      };
     case 'get_position':
       return service.status(data.market!);
     case 'get_plan':
@@ -103,7 +112,7 @@ export async function dispatchTool(service: Service, name: string, args: unknown
 }
 export function createMcpServer(service: Service) {
   const server = new Server(
-    { name: 'morpho-direct', version: '0.1.0-dev.0' },
+    { name: 'morpho-direct', version: createRequire(import.meta.url)('../package.json').version },
     {
       capabilities: { tools: {} },
       instructions:
@@ -113,10 +122,8 @@ export function createMcpServer(service: Service) {
   server.setRequestHandler(ListToolsRequestSchema, async () => ({ tools: MCP_TOOLS }));
   server.setRequestHandler(CallToolRequestSchema, async (request) => {
     try {
-      const result = {
-        schema: 'morpho-direct/v1',
-        data: await dispatchTool(service, request.params.name, request.params.arguments),
-      };
+      const data = await dispatchTool(service, request.params.name, request.params.arguments);
+      const result = response(request.params.name as OutputKind, data);
       return { content: [{ type: 'text', text: JSON.stringify(result) }] };
     } catch (error) {
       return {

@@ -2,7 +2,7 @@ import { decodeFunctionData, type PublicClient } from 'viem';
 import { client, readSnapshot, describeSnapshot, type Snapshot } from './chain/read.js';
 import { MARKETS, TOKENS, erc20Abi, type MarketKey } from './chain/registry.js';
 import type { Config } from './config.js';
-import { ToolError, refuse } from './errors.js';
+import { ToolError, refuse, safeError } from './errors.js';
 import { buildPlan, canonical, type Intent, type Plan, type Simulation } from './plan.js';
 import { repayMinimum, units, WAD } from './morpho/math.js';
 import { simulate } from './simulate.js';
@@ -11,6 +11,7 @@ import { confirm } from './confirm.js';
 
 export class Service {
   readonly rpc: PublicClient;
+  private readonly confirmationRpc: PublicClient | undefined;
   constructor(
     readonly config: Config,
     readonly store: Store,
@@ -20,6 +21,7 @@ export class Service {
     readonly simulatePlan: (plan: Plan, rpc: PublicClient) => Promise<Simulation> = simulate,
   ) {
     this.rpc = rpc ?? client(config);
+    this.confirmationRpc = rpc;
   }
   async status(market?: MarketKey) {
     const keys = market
@@ -120,6 +122,41 @@ export class Service {
     };
   }
   async confirm(id: string, tx?: string, userOp?: string) {
-    return confirm(this.config, this.store, id, { tx, userOp });
+    const result = await confirm(
+      this.config,
+      this.store,
+      id,
+      { tx, userOp },
+      this.confirmationRpc ?? client(this.config, true),
+    );
+    if (!['succeeded', 'reverted'].includes(result.state)) return result;
+    // Refresh failure must not undo a proven outcome or permit a resend.
+    try {
+      const snapshot = await this.read(result.plan.market);
+      refuse(
+        snapshot.block >= BigInt(String(result.outcome!.block)),
+        'Position RPC has not reached the confirmed transaction block.',
+      );
+      this.store.attachPosition(id, {
+        status: 'read',
+        observed_at: new Date().toISOString(),
+        position: describeSnapshot(snapshot),
+      });
+    } catch (error) {
+      this.store.attachPosition(id, {
+        status: 'unavailable',
+        observed_at: new Date().toISOString(),
+        error: safeError(error),
+      });
+    }
+    return this.store.get(id);
+  }
+  async reconcileApproval(id: string) {
+    const op = this.store.get(id);
+    return ['submitting', 'submitted', 'unknown', 'exported', 'succeeded', 'reverted'].includes(
+      op.state,
+    )
+      ? this.confirm(id)
+      : null;
   }
 }

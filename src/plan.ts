@@ -169,14 +169,26 @@ export function buildPlan(
   let wrap = 0n;
   if (asset === 'WETH' && add > s.balances.WETH) wrap = add - s.balances.WETH;
   const reserve = units(c.limits.gas_reserve_eth, 18);
-  refuse(
-    asset === 'WETH' ? wrap === 0n || s.balances.ETH >= wrap + reserve : s.balances.cbBTC >= add,
-    'Insufficient collateral balance (including the ETH gas reserve). Fund your own account first.',
-  );
-  refuse(
-    s.balances.USDC >= (all && repay > 0n ? repayMinimum(s.debt) : repay),
-    'Insufficient USDC for repayment and the interest cushion. Fund your own account first.',
-  );
+  const funding: { asset: Asset; required: string; available: string; missing: string }[] = [];
+  const need = (symbol: Asset, required: bigint, precision: number) => {
+    const available = s.balances[symbol];
+    if (required > available)
+      funding.push({
+        asset: symbol,
+        required: decimal(required, precision),
+        available: decimal(available, precision),
+        missing: decimal(required - available, precision),
+      });
+  };
+  if (asset === 'cbBTC') need('cbBTC', add, 8);
+  if (wrap > 0n) need('ETH', wrap + reserve, 18);
+  need('USDC', all && repay > 0n ? repayMinimum(s.debt) : repay, 6);
+  if (funding.length)
+    throw new ToolError(
+      'REFUSED',
+      `Insufficient balance: ${funding.map((f) => `add ${f.missing} ${f.asset}`).join(', ')}. Requirements include the repayment cushion and any ETH gas reserve.`,
+      { funding },
+    );
   const before = ltv(s.debt, s.collateral, s.price);
   const after = ltv(s.debt + borrow - repay, s.collateral + add - withdraw, s.price);
   refuse(after !== null, 'Resulting LTV cannot be computed.');

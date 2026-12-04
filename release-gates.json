@@ -1,0 +1,16 @@
+{
+  "schema": 1,
+  "candidate": "0.1.0",
+  "sdk_redistribution": {
+    "status": "pending",
+    "evidence": "docs/sdk-license-review.md"
+  },
+  "real_wallet_verification": {
+    "status": "pending",
+    "evidence": null
+  },
+  "fork_verification": {
+    "status": "passed",
+    "evidence": "docs/verification/fork-2026-12-04.json"
+  }
+}

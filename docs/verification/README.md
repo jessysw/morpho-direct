@@ -1,29 +1,39 @@
 # Verification status
 
-This source publication is **0.1.0-dev.0**, a development preview. No audit, stable release or real-wallet verification is claimed.
+`0.1.0-dev.1` is a development preview. No audit, stable npm release or live CDP round trip is claimed.
 
-## Completed locally (2026-12-04)
+## Completed (2026-12-04)
 
-- TypeScript checks for implementation and tests; Biome checks; production browser build.
-- Offline unit/integration tests: exact decimal handling, debt shares and interest cross-checks against `@morpho-org/blue-sdk`, policy, encoded calls, receiver restrictions, atomic simulation failures, pinned chain snapshots, stale/reorganized data, persistent submission locks, confirmation identity and execution outcomes, and MCP protocol negotiation.
-- Real production browser bundle rendering at desktop and mobile widths, with external requests blocked. A separate synthetic CDP adapter exercises human controls, the persisted submission key, gas override and callback handling. These are **not** CDP authentication/signing tests.
-- Read-only public Base RPC snapshots for both configured market IDs. The tool recomputed market IDs and read the oracle, IRM, balances and position at a fixed block, then checked that block's hash again. No wallet key, signature or transaction was used.
+- Type checks, lint, clean production build and 54 offline unit/integration tests. Coverage includes bigint math against the official Morpho SDK, policy, calldata, pinned/stale/reorganized reads, persistent locks, confirmation identity, JSON schemas, CLI exit codes 0–5 and all 12 MCP tool output boundaries.
+- Production browser bundle rendering at desktop/mobile sizes with external requests blocked. A synthetic CDP adapter checks human controls, persisted submission intent, gas override and callbacks. This does not verify real authentication or CDP submission.
+- A tarball installed into an empty temporary consumer starts its CLI and negotiates its 12-tool stdio MCP interface. No registry publication occurs.
+- Twelve local Base-fork scenarios use Anvil 1.10.1, a fresh ephemeral owner and a real Coinbase Smart Wallet created through the forked factory. Signed UserOperations run through EntryPoint v0.6. Existing user wallets and mainnet funds are never used.
 
-| Market | Observed Base block | Block hash |
-| --- | --- | --- |
-| cbBTC/USDC | 66063089 | `0x497155217b8b403849cbee980db05a67412e57a927e9f62d1a9ab720217c22f8` |
-| WETH/USDC | 66063198 | `0xc3d3e4437311eac084231d95feb6e464d101093cf5686eb8ba71e1e9a39b96e1` |
+Fork pin: Base block **66063198**, hash `0xc3d3e4437311eac084231d95feb6e464d101093cf5686eb8ba71e1e9a39b96e1`. The [machine-readable report](fork-2026-12-04.json) binds results to a runtime fingerprint.
 
-Public RPC reads also exhibited intermittent unavailable-block responses. Such failures are refused; no fallback silently mixes block heights. Use a reliable user-owned RPC for normal operation. These observations establish connectivity and registry correctness at those blocks, not current prices or execution safety.
+Both markets exercise borrow, partial repay, collateral addition/withdrawal, failed inner UserOperations, share-based close, zero final debt/collateral and cleared USDC allowance. WETH close verifies exact native ETH received and preserved gas reserve. Additional cases recover a lost callback after reopening SQLite, cross-check interest against an actual Morpho `accrueInterest` call in a non-persistent `eth_call`, and verify atomic rollback of earlier calls when a final call reverts.
 
-GitHub Actions runs the offline checks on Linux and macOS and the browser checks on Linux. The workflow result, rather than this document, is the source of truth for each commit. Dependency audits are point-in-time checks and do not establish absence of vulnerabilities.
+The upstream RPC supplies historical chain data only. All test funding, signatures and transactions target a spawned loopback Anvil instance. No real CDP account, paymaster or authentication is exercised by this fork.
 
-## Before a stable release
+## Reproduce
 
-1. Add reproducible, pinned Base-fork tests executing both markets' complete batch lifecycles, including repay-all, ETH unwrap, reverted batches and interest changes.
-2. Independently review financial math, contract calldata, wallet compatibility, state recovery and dependency changes.
-3. Verify real CDP authentication, exact localhost origin, deployed account matching, paymaster settings, SDK gas override, and receipt decoding using the user's own project.
-4. With separate explicit authorization, perform small borrow → partial repay → repay-all/close round trips on both markets. Record transaction evidence without personal credentials or private operational history. Never infer permission from a test checklist.
-5. Resolve the Frontend SDK licensing/redistribution question before distributing bundles or enabling npm publication. See [third-party notices](../../THIRD_PARTY_NOTICES.md).
+```sh
+npm ci --ignore-scripts
+npm run check
+npx playwright install chromium
+npm run test:browser
+npm run test:package
+ANVIL_BIN=/absolute/path/to/anvil npm run test:fork
+```
 
-Earlier private-system transactions do not count as verification of this implementation. A successful browser mock or `eth_estimateGas` does not verify the signed UserOperation validation phase. No test here authorizes moving funds.
+Use Anvil 1.10.1. Optionally set `MORPHO_DIRECT_FORK_URL` privately to an archive-capable Base RPC; the default is `https://mainnet.base.org`. Public RPC availability and rate limits can interrupt a run. No fallback changes the pinned block. The report is written to ignored `artifacts/fork-results.json`; review before copying it here.
+
+GitHub Actions checks Linux/macOS and the browser on Linux. **Pinned Base fork** is manually dispatched, with a checksum-verified Anvil binary. Workflow results are authoritative for each commit. Dependency audits are point-in-time checks.
+
+## Remaining stable-release gates
+
+1. Resolve the [Frontend SDK redistribution/modification permission](../sdk-license-review.md).
+2. Perform the [real-wallet verification](../live-verification.md) with the user's own configured CDP project and separately authorized concrete transactions. Confirm empty initial positions, real authentication, localhost origin, account matching, sponsorship settings and forwarded gas override.
+3. Record consented live transaction evidence, rerun the [release checks](../releasing.md), then configure npm provenance and publish the reviewed stable build.
+
+Earlier private-system transactions do not verify this implementation. No automated check authorizes moving funds. Independent review is recommended; it has not been performed as an external audit.
