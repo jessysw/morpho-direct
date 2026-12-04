@@ -11,7 +11,7 @@
     "url": "git+https://github.com/jessysw/morpho-direct.git"
   },
   "engines": {
-    "node": ">=24.12.0"
+    "node": ">=24.12.0 <25"
   },
   "bin": {
     "morpho-direct": "dist/cli.js"

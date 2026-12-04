@@ -29,7 +29,7 @@ Local software still contacts your RPC and Coinbase CDP when used. Blockchain ac
 
 ## Install from source
 
-Requires **Node.js 24.12+** and npm. Node's built-in SQLite avoids a native addon; its API is still evolving in Node 24. The supported Node range and CI are deliberately narrow.
+Requires **Node.js 24 (24.12 or newer)** and npm. Node's built-in SQLite avoids a native addon; its API is still evolving in Node 24. The supported Node range and CI are deliberately narrow.
 
 The optional CDP adapter depends on Coinbase's Frontend SDK. Its pinned npm artifacts do not specify a license; this repository does not relicense or redistribute that SDK. See [third-party notices](THIRD_PARTY_NOTICES.md) before building/distributing a bundle. npm publication is disabled pending that review.
 
