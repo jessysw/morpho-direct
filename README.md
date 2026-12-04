@@ -4,7 +4,7 @@
 
 [![Checks](https://github.com/jessysw/morpho-direct/actions/workflows/ci.yml/badge.svg)](https://github.com/jessysw/morpho-direct/actions/workflows/ci.yml)
 
-**Development preview (`0.1.0-dev.1`).** This TypeScript implementation is not audited and has not completed a real-funds round trip. Do not treat successful tests as a production safety guarantee. There is no npm release yet; use the source installation below. See [verification status](docs/verification/README.md).
+**Development preview (`0.1.0-dev.1`).** User-signed Base mainnet borrow → partial repay → close round trips were completed on both supported markets on 2026-12-04. This is not an audit or a production safety guarantee. There is no npm release yet; Frontend SDK redistribution permission remains unresolved. Use the source installation below and read the [verification scope and limits](docs/verification/live-2026-12-04.md).
 
 ## Why this exists
 
@@ -56,7 +56,7 @@ morpho-direct status --json
 
 ## A complete workflow
 
-Start with an **already deployed Coinbase Smart Wallet-compatible account** on Base. Have collateral in that account, USDC for repayment, and gas (unless you configure sponsorship). The simulator deliberately refuses EOAs and undeployed accounts.
+Start with an **already deployed Coinbase Smart Wallet-compatible account** on Base. Have collateral in that account, USDC for repayment, and ETH for gas. Requesting sponsorship does not guarantee it: the live verification used self-funded gas despite requesting a paymaster. The simulator deliberately refuses EOAs and undeployed accounts.
 
 ```sh
 morpho-direct plan borrow --market cbbtc-usdc --add-collateral 0.03 --amount 1500

@@ -7,6 +7,9 @@
   },
   "real_wallet_verification": {
     "status": "pending",
+    "execution": "completed-private",
+    "summary": "docs/verification/live-2026-12-04.md",
+    "note": "Live execution passed; permission to publish identifying transaction evidence remains pending.",
     "evidence": null
   },
   "fork_verification": {

@@ -10,12 +10,13 @@ Status: 2026-12-04, `0.1.0-dev.1`. This matrix tracks the initial design's v0.1 
 | Policy | Risk-reducing repay above policy LTV, caps, receiver/asset allowlist, gas reserve, exact missing-funds output, stale-plan revalidation | Manual funding; no Coinbase transfer API |
 | CLI | All specified commands; human text and versioned JSON; schemas validated; exit codes 0–5 tested | `init` creates the template; `doctor` performs chain checks; no implicit approve prompt |
 | MCP | All 12 tools, stdio, human approval command only, local audit events; output scan includes configured sentinel secrets | No sign/send/execute tool or hosted endpoint |
-| Local approval | Loopback/Host/Origin checks, fragment capability, human review, account matching, expiry, SDK patch/version checks | Real email authentication, account ownership and sponsorship need live verification |
+| Local approval | Loopback/Host/Origin checks, fragment capability, human review, account matching, expiry, SDK patch/version checks; real CDP authentication and six user-signed operations verified | No paymaster sponsorship observed despite requesting it; provider behavior can change |
 | Operation recovery | Durable submission intent/idempotency before provider access, single unresolved attempt, unknown-state lock, exact calldata/nonce/event confirmation, repeated approve reconciles only | Lost hashes may require wallet/provider investigation; no global exactly-once guarantee |
 | Post-confirmation | Re-read position recorded separately; unavailable/stale read cannot erase proven execution | Three block inclusions are not absolute finality |
 | Fork integration | 12 pinned scenarios: both lifecycle round trips, interest cross-check, signed EntryPoint validation, failed inner operation, rollback, lost callback, zero-share close and exact ETH receipt | Fork signatures do not exercise CDP's hosted signing/bundler path |
 | Packaging | Clean build, local tarball consumer CLI/MCP smoke, exact direct dependency pins, notices collection | npm remains unpublished/private until gates clear |
-| Publication | Manual release workflow with OIDC/provenance; evidence fingerprint and pending-gate checks | Live evidence, SDK permission and external npm trusted-publisher setup still required |
+| Live lifecycle | Both markets: borrow, partial repay, close; zero final shares/collateral/allowance; collateral and native ETH receipt; unavailable-receipt recovery | Initial collateral supply/wrapping happened outside this implementation; full receipt evidence remains private |
+| Publication | Manual release workflow with OIDC/provenance; evidence fingerprint and pending-gate checks | Consented public live evidence, SDK permission and external npm trusted-publisher setup still required |
 
 ## Deliberate changes from the draft
 

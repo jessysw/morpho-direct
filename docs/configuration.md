@@ -19,9 +19,13 @@ use_paymaster = false
 approval_port = 8787
 ```
 
-Register the exact origin `http://localhost:8787` in that project's domain allowlist. A fixed configurable port is intentional: the official guide documents explicit origins, not a reliable arbitrary-port wildcard. Do not add localhost to an unrelated production project. The listener binds to IPv4 loopback only; if the port is occupied the command fails instead of silently changing origin.
+In CDP Portal, open **Wallets → Non-custodial Wallet → Clients → Web → Add domain** and register the exact origin `http://localhost:8787`. It is under **Clients**, not the signing/policy controls under Security. A fixed configurable port is intentional: the official guide documents explicit origins, not a reliable arbitrary-port wildcard. Coinbase advises against adding localhost to production projects; use a dedicated local-development project. Any separately reviewed temporary test access must be removed after testing, without changing existing production domains. The listener binds to IPv4 loopback only; if the port is occupied the command fails instead of silently changing origin.
 
 The SDK authenticates directly with Coinbase, using email OTP and its own browser session storage. This tool neither receives OTPs on its local server nor stores signing keys. Sign-out is available on the approval page. The project ID is public configuration, not an API secret. Paymaster usage, availability and billing belong to the user's project; no sponsorship is provided by the author.
+
+Opening the approval page does not send an email. Enter the owning email and press **Send code**; check the status text below the approval controls for acknowledgement or failure. `Check your email for the verification code.` means the provider accepted the request, not that delivery is proven. A generic wallet/network failure can mean the exact scheme, host and port are missing from the project's domain list. Do not repeatedly resend while diagnosing it. If the plan expires during login, create a fresh plan and open its new private URL; reloading a token-free old URL does not restore approval access.
+
+Keep self-funded gas available even with `use_paymaster = true`. In live verification, successful operations used the account's EntryPoint deposit without a paymaster. A transaction may top up that deposit from native ETH; a drop in the wallet's native balance is therefore not necessarily all spent as gas. See the [live observations](verification/live-2026-12-04.md).
 
 [Official CDP user-wallet setup](https://docs.cdp.coinbase.com/wallets/quickstart/user-auth)
 
