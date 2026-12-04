@@ -1,0 +1,31 @@
+schema = 1
+
+[chain]
+chain_id = 8453
+rpc_url_env = "MORPHO_DIRECT_RPC_URL"
+# logs_rpc_url_env = "MORPHO_DIRECT_LOGS_RPC_URL"
+
+[signer]
+kind = "unsigned-export"
+# Replace with YOUR deployed Coinbase Smart Wallet-compatible account.
+account = "0xYOUR_ACCOUNT"
+# For local browser signing: kind = "cdp-embedded", plus your CDP project UUID.
+# cdp_project_id = "YOUR_PROJECT_UUID"
+use_paymaster = false
+approval_port = 8787
+
+[limits]
+max_ltv = "0.75"
+notice_ltv = "0.70"
+max_borrow_per_action = "25000"
+gas_reserve_eth = "0.0005"
+plan_ttl_seconds = 600
+
+[limits.max_collateral_withdraw_per_action]
+cbBTC = "0.5"
+WETH = "10"
+
+# Omitted receivers default to your own account. No author address exists.
+# [receivers.my-usdc]
+# address = "0xYOUR_BASE_USDC_DEPOSIT_ADDRESS"
+# assets = ["USDC"]
