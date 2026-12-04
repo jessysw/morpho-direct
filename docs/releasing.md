@@ -2,7 +2,7 @@
 
 The repository is currently a source development preview. npm publishing is intentionally blocked by `package.private` and `release-gates.json`.
 
-1. Run `npm run check`, `npm run test:browser`, `npm run test:fork`, and `npm run test:package`. The package test installs a local tarball into an empty temporary consumer and checks the installed CLI/MCP; it does not publish.
+1. Run `npm run check`, `npm run test:browser`, `npm run test:fork`, and `npm run test:package`. The package test installs a local tarball into an empty temporary consumer, audits its resolved runtime dependencies and checks the installed CLI/MCP; it does not publish. Browser-only SDK dependencies are bundled at build time, so users do not install a second SDK tree. A repository audit alone is insufficient because npm applies overrides only in the consuming root package ([npm documentation](https://docs.npmjs.com/cli/v11/configuring-npm/package-json/)).
 2. Review the design acceptance matrix, dependency/license record, runtime changes and reproducible fork report. Complete the real-wallet runbook with separate user authorization for the concrete transactions.
 3. Record authoritative SDK redistribution/modification permission and applicable notices. Record real-wallet evidence and matching runtime fingerprint. A later runtime/dependency change invalidates earlier evidence; rerun affected checks.
 4. Set the stable version only after these gates pass. Update the package lock metadata and README; MCP reads the package version automatically. Set `private` to `false` explicitly. Run `npm run release:check`; all gates must pass.

@@ -32,7 +32,7 @@ try {
       'install',
       '--prefix',
       consumer,
-      '--offline',
+      '--prefer-offline',
       '--ignore-scripts',
       '--no-audit',
       '--no-fund',
@@ -41,12 +41,29 @@ try {
     { maxBuffer: 1024 * 1024 },
   );
   const binary = join(consumer, 'node_modules/.bin/morpho-direct');
+  const audit = JSON.parse(
+    (
+      await exec('npm', ['audit', '--omit=dev', '--json'], {
+        cwd: consumer,
+        maxBuffer: 1024 * 1024,
+      })
+    ).stdout,
+  );
+  assert.equal(audit.metadata.vulnerabilities.total, 0);
   const help = JSON.parse((await exec(binary, ['--help', '--json'])).stdout);
   assert.equal(help.kind, 'help');
   assert.match(help.data.help, /Local stdio MCP/);
   const installed = JSON.parse(
     await readFile(join(consumer, 'node_modules/morpho-direct/package.json'), 'utf8'),
   );
+  assert.equal(installed.dependencies['@coinbase/cdp-core'], undefined);
+  const notices = JSON.parse(
+    await readFile(
+      join(consumer, 'node_modules/morpho-direct/dist/third-party-licenses/index.json'),
+      'utf8',
+    ),
+  );
+  assert.ok(notices.some((entry) => entry.name === '@coinbase/cdp-core' && entry.browser_bundle));
   const config = join(directory, 'config.toml');
   await writeFile(
     config,
@@ -73,7 +90,9 @@ try {
       installed_binary: 'passed',
       stdio_mcp_tools: 12,
       registry_publication: false,
-      network_calls: 0,
+      installation_registry_access: true,
+      runtime_network_calls: 0,
+      installed_dependency_audit: 'passed',
       file_count: packed.files.length,
     }),
   );

@@ -44,20 +44,20 @@
     "release:check": "node scripts/release-check.mjs"
   },
   "dependencies": {
-    "@coinbase/cdp-core": "0.0.133",
     "@iarna/toml": "2.2.5",
     "@modelcontextprotocol/sdk": "1.32.2",
-    "react": "19.3.1",
     "viem": "2.58.10",
     "zod": "4.6.7"
   },
   "devDependencies": {
     "@biomejs/biome": "2.4.6",
+    "@coinbase/cdp-core": "0.0.133",
     "@morpho-org/blue-sdk": "8.4.2",
     "@playwright/test": "1.65.2",
     "@types/node": "24.10.1",
     "ajv": "8.20.0",
     "esbuild": "0.28.2",
+    "react": "19.3.1",
     "typescript": "5.9.3",
     "vitest": "5.1.2"
   },

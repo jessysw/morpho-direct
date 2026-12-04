@@ -1,7 +1,7 @@
 {
   "kind": "local-fork-only",
-  "runtime_fingerprint": "914115ee8fe83ec782d4e7993347e36a96c56eef687d679ed53b755a72e5e0c1",
-  "tested_at": "2026-12-04T18:03:30.718Z",
+  "runtime_fingerprint": "9915b87b5639cf42e5b3c3a7f49e29c995fb67e5252eea142902e0c77428ebe5",
+  "tested_at": "2026-12-04T18:08:43.446Z",
   "anvil": "anvil/v1.10.1",
   "fork": {
     "number": 66063198,

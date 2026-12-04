@@ -6,7 +6,7 @@
 
 - Type checks, lint, clean production build and 54 offline unit/integration tests. Coverage includes bigint math against the official Morpho SDK, policy, calldata, pinned/stale/reorganized reads, persistent locks, confirmation identity, JSON schemas, CLI exit codes 0–5 and all 12 MCP tool output boundaries.
 - Production browser bundle rendering at desktop/mobile sizes with external requests blocked. A synthetic CDP adapter checks human controls, persisted submission intent, gas override and callbacks. This does not verify real authentication or CDP submission.
-- A tarball installed into an empty temporary consumer starts its CLI and negotiates its 12-tool stdio MCP interface. No registry publication occurs.
+- A tarball installed into an empty temporary consumer starts its CLI, negotiates its 12-tool stdio MCP interface and passes an audit of its actual installed runtime dependencies. npm may access the registry during installation/audit; the runtime smoke checks use no external network. No registry publication occurs.
 - Twelve local Base-fork scenarios use Anvil 1.10.1, a fresh ephemeral owner and a real Coinbase Smart Wallet created through the forked factory. Signed UserOperations run through EntryPoint v0.6. Existing user wallets and mainnet funds are never used.
 
 Fork pin: Base block **66063198**, hash `0xc3d3e4437311eac084231d95feb6e464d101093cf5686eb8ba71e1e9a39b96e1`. The [machine-readable report](fork-2026-12-04.json) binds results to a runtime fingerprint.
