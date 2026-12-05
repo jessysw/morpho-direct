@@ -1,6 +1,13 @@
 name: Publish reviewed release
 on:
   workflow_dispatch:
+    inputs:
+      mode:
+        description: Prepare signed artifacts, or publish through an existing npm trusted publisher
+        required: true
+        default: prepare
+        type: choice
+        options: [prepare, publish]
 permissions:
   contents: read
 jobs:
@@ -17,13 +24,28 @@ jobs:
           node-version: '24'
           registry-url: https://registry.npmjs.org
           package-manager-cache: false
+      # The prepare helper uses the provenance generator shipped by this exact npm.
+      - run: npm install --global npm@11.19.1 --ignore-scripts
       - run: npm ci --ignore-scripts
       - run: npm run check
-      - run: npm run release:check
       - run: npm audit --omit=dev
       - run: npx playwright install --with-deps chromium
       - run: npm run test:browser
       - run: npm run test:package
-      # Configure this workflow as the npm package's trusted publisher before dispatch.
+      - run: npm run release:check
+      - run: node scripts/prepare-release.mjs
+        if: inputs.mode == 'prepare'
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        if: inputs.mode == 'prepare'
+        with:
+          name: npm-release-${{ github.sha }}
+          path: artifacts/release/
+          if-no-files-found: error
+          retention-days: 14
+      # A package must already exist before npm accepts its trusted publisher.
+      # First publication uses the prepared tarball + provenance file locally.
       # There is no registry token in this repository and no publish on push/tag.
-      - run: npm publish --provenance --access public --ignore-scripts
+      - run: npm publish --workspace=morpho-direct-cdp --provenance --access public --ignore-scripts
+        if: inputs.mode == 'publish'
+      - run: npm publish --workspaces=false --provenance --access public --ignore-scripts
+        if: inputs.mode == 'publish'

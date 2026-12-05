@@ -1,10 +1,10 @@
 # CDP and dependency compatibility notes
 
-Pinned browser signer: `@coinbase/cdp-core@0.0.133`.
+Current adapter: `@coinbase/cdp-core@0.0.134`, unmodified. The former `scripts/cdp-patch.mjs` and build plugin are deleted. `test/cdp-transport.test.mjs` exercises the installed SDK and API-client serializer with a mocked HTTP transport and checks distinct per-call overrides, omitted overrides and the persisted idempotency key. This catches the 0.0.133 field-dropping behavior without patching SDK source.
 
-Its `sendUserOperation` maps `to`, `value` and `data`, dropping the per-call `overrideGasLimit` field. The browser build patches that exact call mapping once. A different version, changed mapping or absent patch fails the build. The forwarded amount is derived from local batch simulation. The SDK supports a caller-supplied `idempotencyKey`; it receives the UUID persisted before submission.
+The optional adapter assembles locally on first use. See [the packaging decision](design.md#packaging-and-signer-adapters) and [adapter installation](../packages/cdp/README.md). One [user-signed collateral-addition operation](verification/cdp-upgrade-2026-12-05.md) verified 0.0.134 and the split adapter on 2026-12-05. Its receipt gas limit is consistent with aggregate overrides plus provider overhead; the transport test verifies per-call request serialization.
 
-This is a compatibility patch, not an upstream guarantee. Re-check both the SDK and CDP API on every signer update. Unit/build tests do not establish paymaster availability or successful live signing. The two-stage provider transaction path may change independently of this repository.
+Historical behavior: 0.0.133 dropped `overrideGasLimit` in its call mapping; the old browser build patched that mapping. The old evidence below must not be relabelled as verification of the new SDK.
 
 The [2026-12-04 live run](verification/live-2026-12-04.md) exercised the patched path for one-, two-, four- and six-call operations. Observed onchain call-gas limits included the sum of the per-call overrides plus account overhead; they did not equal a single override. The local estimate is for the whole batch and is conservatively forwarded for each call, so multi-call plans can request substantially more gas than they consume. A larger prefund can remain in the account's EntryPoint deposit after execution. Neither the requested limit nor a native-balance drop alone measures actual fees. Provider overhead and sponsorship must be checked separately; the run did not receive paymaster sponsorship.
 

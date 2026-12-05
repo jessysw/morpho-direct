@@ -4,7 +4,7 @@
 
 [![Checks](https://github.com/jessysw/morpho-direct/actions/workflows/ci.yml/badge.svg)](https://github.com/jessysw/morpho-direct/actions/workflows/ci.yml)
 
-**Development preview (`0.1.0-dev.1`).** User-signed Base mainnet borrow → partial repay → close round trips were completed on both supported markets on 2026-12-04. This is not an audit or a production safety guarantee. There is no npm release yet; Frontend SDK redistribution permission remains unresolved. Use the source installation below and read the [verification scope and limits](docs/verification/live-2026-12-04.md).
+**Version 0.1.0 · experimental and unaudited.** User-signed Base mainnet borrow → partial repay → close round trips were completed on both supported markets on 2026-12-04. This is not an audit or a production safety guarantee. Those round trips cover the old runtime. A separate [user-signed collateral-addition operation](docs/verification/cdp-upgrade-2026-12-05.md) verified the new unmodified CDP 0.0.134 adapter on 2026-12-05. Read the [verification scope and limits](docs/verification/live-2026-12-04.md).
 
 ## Why this exists
 
@@ -23,15 +23,35 @@ Direct Morpho calls avoid the loan-processing fee of an intermediary borrowing i
 - The optional approval page binds only to `127.0.0.1`. It is a temporary local UI, not a hosted service.
 - One supported chain (Base, `8453`); two reviewed-in-code market IDs (cbBTC/USDC and WETH/USDC).
 - No Coinbase account API access in v0.1. Fund the wallet manually. The optional transfer adapter is future work.
-- No trading strategies, unattended borrowing, Coinbase-app loan management, EOA execution or generic Safe execution.
+- No trading strategies, unattended borrowing, Coinbase-app loan management or built-in EOA/Safe signing. EOA and Safe calls can be exported for external signing.
 
 Local software still contacts your RPC and Coinbase CDP when used. Blockchain activity is public. Your agent/model provider may receive tool outputs such as addresses and balances. Nothing is sent to the author by this software.
 
-## Install from source
+## Install
 
 Requires **Node.js 24 (24.12 or newer)** and npm. Node's built-in SQLite avoids a native addon; its API is still evolving in Node 24. The supported Node range and CI are deliberately narrow.
 
-The optional CDP adapter depends on Coinbase's Frontend SDK. Its pinned npm artifacts do not specify a license; this repository does not relicense or redistribute that SDK. See [third-party notices](THIRD_PARTY_NOTICES.md) before building/distributing a bundle. npm publication is disabled pending that review.
+The optional CDP adapter depends on Coinbase's Frontend SDK. Its pinned npm artifacts do not specify a license; this repository does not relicense or redistribute that SDK. See [third-party notices](THIRD_PARTY_NOTICES.md) before building/distributing a bundle. The optional adapter assembles locally from npm dependencies; neither package distributes the SDK.
+
+Install the core in a local project. It has no Coinbase SDK dependency:
+
+```sh
+mkdir my-morpho && cd my-morpho
+npm init -y
+npm install morpho-direct@0.1.0
+npx morpho-direct --help
+```
+
+For browser signing with CDP, add the optional adapter in the **same project**. npm applies dependency overrides only from the consuming project's manifest:
+
+```sh
+npm pkg set 'overrides.@solana/web3.js.jayson=5.1.0'
+npm install morpho-direct-cdp@0.1.0 react@19.3.1
+```
+
+Use `npx morpho-direct` in place of `morpho-direct` in the examples below. Global adapter installation is not a tested setup.
+
+To build from source instead:
 
 ```sh
 git clone https://github.com/jessysw/morpho-direct.git
@@ -54,9 +74,9 @@ morpho-direct status --json
 
 `init` creates a mode-0600 template and never overwrites a file. It does not create a wallet or send any transaction. `doctor` verifies chain/market reads and deployment; it cannot verify ownership or fund the account. See [configuration](docs/configuration.md).
 
-## A complete workflow
+## A complete CDP workflow
 
-Start with an **already deployed Coinbase Smart Wallet-compatible account** on Base. Have collateral in that account, USDC for repayment, and ETH for gas. Requesting sponsorship does not guarantee it: the live verification used self-funded gas despite requesting a paymaster. The simulator deliberately refuses EOAs and undeployed accounts.
+Start with an **already deployed Coinbase Smart Wallet-compatible account** on Base. Have collateral in that account, USDC for repayment, and ETH for gas. Requesting sponsorship does not guarantee it: the live verification used self-funded gas despite requesting a paymaster. The CDP workflow requires a deployed compatible smart account; external EOA and Safe signing use the export workflow described below.
 
 ```sh
 morpho-direct plan borrow --market cbbtc-usdc --add-collateral 0.03 --amount 1500
@@ -78,7 +98,9 @@ Each `plan` returns an immutable plan ID, exact calls, fund flows, projected LTV
 
 Other actions: `plan add-collateral`, `plan withdraw`, and `plan repay --amount all --withdraw all`. Default receivers are your own account. Named external receivers must be configured with permitted assets. With a WETH position, an ETH receiver triggers withdraw → unwrap → send; the default self receiver keeps WETH.
 
-`export PLAN_ID --out unsigned.json` produces an unsigned Coinbase-smart-wallet batch. It does not sign or broadcast. External tools must support that wallet's `executeBatch` ABI. This is **not** an EOA transaction sequence or a Safe Transaction Service payload. An exported file can be copied and signed elsewhere; local software cannot enforce external one-time use. Confirm the result with `confirm PLAN_ID --tx HASH`.
+`export PLAN_ID --format coinbase|generic|safe --out unsigned.json` writes the unsigned artifact directly (no CLI response envelope). The default `coinbase` format retains `executeBatch`. Generic exports contain ordered calls; Safe exports use Transaction Builder's raw-calldata BatchFile format. Set `signer.account_type = "eoa"` or `"safe"` before planning with those accounts; their RPC must support stateful `eth_simulateV1`. No transaction is broadcast by export.
+
+Confirm sequential transactions with `confirm PLAN_ID --tx HASH1 --tx HASH2`, in execution order. A proven subset is `partial`; pending hashes keep the local lock. Never resume/sign the remaining calls from a partially executed plan: reconcile known transactions, then create a fresh plan from current state. Exported files can be copied, so local software cannot enforce external one-time use. See the [tested signer matrix](docs/design.md#signer-support) for limits, including Safe encodings.
 
 ## Use with an agent
 
@@ -121,9 +143,9 @@ Repeated `approve` on a submitted or uncertain operation reconciles its status w
 ## Develop
 
 ```sh
-npm run check          # types, lint, offline unit/integration tests, browser bundle
+npm run check          # types, lint, offline unit/integration tests, unbundled workspace build
 npm run test:browser   # local mock wallet flow + real bundle rendering; no real signing
-npm run test:package   # install tarball in an isolated consumer; no publication
+npm run test:package   # check both tarballs and an isolated consumer; no publication
 npm audit
 # Optional: install Anvil v1.10.1, then run the pinned local fork:
 ANVIL_BIN=/absolute/path/to/anvil npm run test:fork

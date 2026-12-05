@@ -1,19 +1,22 @@
 {
   "schema": 1,
   "candidate": "0.1.0",
-  "sdk_redistribution": {
-    "status": "pending",
-    "evidence": "docs/sdk-license-review.md"
-  },
   "real_wallet_verification": {
     "status": "passed",
     "execution": "completed-private",
-    "summary": "docs/verification/live-2026-12-04.md",
-    "note": "Reviewed redacted maintainer attestation; full receipts retained privately. Public checks verify completeness and runtime binding, not independent onchain proof.",
-    "evidence": "docs/verification/live-2026-12-04.json"
+    "summary": "docs/verification/cdp-upgrade-2026-12-05.md",
+    "note": "One user-signed collateral-addition operation verified the unmodified CDP 0.0.134 adapter and local page assembly. Historical two-market round trips retain their old runtime identity; detailed receipts remain private.",
+    "evidence": "docs/verification/cdp-upgrade-2026-12-05.json",
+    "baseline_evidence": "docs/verification/live-2026-12-04.json"
   },
   "fork_verification": {
     "status": "passed",
-    "evidence": "docs/verification/fork-2026-12-04.json"
+    "evidence": "docs/verification/fork-2026-12-05.json"
+  },
+  "sdk_distribution": {
+    "status": "passed",
+    "evidence": "artifacts/package-results.json",
+    "policy": "No Coinbase SDK code in either tarball; unmodified registry SDK locally assembled.",
+    "review": "docs/sdk-license-review.md"
   }
 }

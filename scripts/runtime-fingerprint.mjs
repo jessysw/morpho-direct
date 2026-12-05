@@ -12,14 +12,15 @@ export async function runtimeFingerprint(root = '.') {
     }
   }
   await walk('src');
+  await walk('packages/cdp/src');
   files.push(
     'package-lock.json',
     'package.json',
-    'scripts/build-browser.mjs',
+    'packages/cdp/package.json',
+    'packages/cdp/build.mjs',
     'scripts/clean-build.mjs',
     'scripts/build-schemas.mjs',
     'scripts/collect-licenses.mjs',
-    'scripts/cdp-patch.mjs',
     'tsconfig.json',
   );
   const hash = createHash('sha256');
@@ -29,9 +30,10 @@ export async function runtimeFingerprint(root = '.') {
       const lock = JSON.parse(content);
       delete lock.version;
       delete lock.packages[''].version;
+      if (lock.packages['packages/cdp']) delete lock.packages['packages/cdp'].version;
       content = JSON.stringify(lock);
     }
-    if (path === 'package.json') {
+    if (path.endsWith('package.json')) {
       const pkg = JSON.parse(content);
       delete pkg.version;
       delete pkg.private;

@@ -4,13 +4,13 @@ Status: 2026-12-04, `0.1.0-dev.1`. This matrix tracks the initial design's v0.1 
 
 | Area | Implemented and verified | Remaining boundary |
 | --- | --- | --- |
-| Repository | Fresh public history, Apache-2.0, notices, private vulnerability reporting, no private-system history or user config | Frontend SDK redistribution permission remains unresolved |
+| Repository | Fresh public history, Apache-2.0, notices, private vulnerability reporting, no private-system history or user config | No-SDK-code tarball test replaces the permission gate; SDK terms themselves are not relicensed |
 | Protocol | Both Base markets; live parameters and identity checks; pinned reads; bigint debt, accrued interest, LTV and liquidation price | Chain state can change after simulation |
 | Actions | Borrow, partial/all repay, add/withdraw collateral, close, combined repay/withdraw, WETH wrap/unwrap and native transfer | Only compatible deployed Coinbase Smart Wallet accounts |
 | Policy | Risk-reducing repay above policy LTV, caps, receiver/asset allowlist, gas reserve, exact missing-funds output, stale-plan revalidation | Manual funding; no Coinbase transfer API |
 | CLI | All specified commands; human text and versioned JSON; schemas validated; exit codes 0–5 tested | `init` creates the template; `doctor` performs chain checks; no implicit approve prompt |
 | MCP | All 12 tools, stdio, human approval command only, local audit events; output scan includes configured sentinel secrets | No sign/send/execute tool or hosted endpoint |
-| Local approval | Loopback/Host/Origin checks, fragment capability, human review, account matching, expiry, SDK patch/version checks; real CDP authentication and six user-signed operations verified | No paymaster sponsorship observed despite requesting it; provider behavior can change |
+| Local approval | Loopback/Host/Origin checks, fragment capability, human review, account matching, expiry, native SDK gas forwarding transport test; six historical operations verified only on the old runtime; one collateral-addition operation verified on the new 0.0.134 adapter | No paymaster sponsorship observed despite requesting it; provider behavior can change |
 | Operation recovery | Durable submission intent/idempotency before provider access, single unresolved attempt, unknown-state lock, exact calldata/nonce/event confirmation, repeated approve reconciles only | Lost hashes may require wallet/provider investigation; no global exactly-once guarantee |
 | Post-confirmation | Re-read position recorded separately; unavailable/stale read cannot erase proven execution | Three block inclusions are not absolute finality |
 | Fork integration | 12 pinned scenarios: both lifecycle round trips, interest cross-check, signed EntryPoint validation, failed inner operation, rollback, lost callback, zero-share close and exact ETH receipt | Fork signatures do not exercise CDP's hosted signing/bundler path |
@@ -23,9 +23,9 @@ Status: 2026-12-04, `0.1.0-dev.1`. This matrix tracks the initial design's v0.1 
 - Node 24.12+ with built-in SQLite; CI targets Node 24.
 - A fixed configurable localhost port (default 8787) matches an explicitly registered CDP origin.
 - `submitting` is durable before provider access. No reusable long-lived approval flag exists.
-- Only compatible smart-wallet atomic export is supported. Generic Safe and EOA workflows are not implemented.
+- Coinbase batch, generic ordered calls and Safe BatchFile exports are implemented. Consult the tested signer matrix; no universal wallet compatibility is claimed.
 - Rates are labeled APR; no estimated APR is presented as APY.
-- CDP 0.0.133 replaces the draft's 0.0.127. The narrowly checked gas-field patch remains necessary in this pinned version.
+- CDP 0.0.134 forwards the gas field natively. The patch is removed; one new-adapter live collateral-addition operation verified on 2026-12-05.
 - The legacy `supplyCollateral` regression vector preserves ABI layout and public market parameters but replaces its beneficiary. It is deliberately not claimed to be an unchanged real transaction fixture.
 - Source preview is available before live verification. Stable release is separately gated; the initial design's future features are not described as shipped.
 

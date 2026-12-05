@@ -7,7 +7,7 @@ import { Store } from './store.js';
 import { Service } from './service.js';
 import { intentSchema } from './plan.js';
 import { MARKETS, type MarketKey } from './chain/registry.js';
-import { batchCalldata } from './simulate.js';
+import { exportFormatSchema } from './export.js';
 import { startMcp } from './mcp.js';
 import { startApproval } from './approval/server.js';
 import { response, humanOutput, type OutputKind } from './output.js';
@@ -24,8 +24,9 @@ const HELP = `morpho-direct — local Morpho borrowing on Base (experimental)
   plan close --market KEY [--to NAME]
   show PLAN_ID                      Inspect the exact stored plan
   approve PLAN_ID                   Human-only local browser approval (interactive TTY)
-  export PLAN_ID [--out FILE]        Unsigned smart-wallet batch; never broadcasts
-  confirm PLAN_ID [--tx HASH] [--user-op HASH]
+  export PLAN_ID [--format coinbase|generic|safe] [--out FILE]
+                                    Unsigned export; never broadcasts
+  confirm PLAN_ID [--tx HASH ...] [--user-op HASH]
   ops [--limit N]                    Local operation journal
   doctor                            Check configuration, RPC and deployed smart account
   mcp                               Local stdio MCP; read/plan-only
@@ -57,7 +58,8 @@ try {
       withdraw: { type: 'string' },
       to: { type: 'string' },
       out: { type: 'string' },
-      tx: { type: 'string' },
+      tx: { type: 'string', multiple: true },
+      format: { type: 'string' },
       'user-op': { type: 'string' },
       limit: { type: 'string' },
     },
@@ -76,7 +78,7 @@ try {
       plan: ['market', 'amount', 'add-collateral', 'withdraw', 'to'],
       show: [],
       approve: [],
-      export: ['out'],
+      export: ['out', 'format'],
       confirm: ['tx', 'user-op'],
       ops: ['limit'],
       doctor: [],
@@ -145,14 +147,16 @@ try {
               note: 'RPC reads verified. CDP ownership, allowed origin, funding and live signing must be verified by the user. APR is not APY.',
               markets,
             });
-            if (!code || code === '0x') process.exitCode = 4;
+            if (Boolean(code && code !== '0x') !== (config.signer.account_type !== 'eoa'))
+              process.exitCode = 4;
             break;
           }
           case 'export': {
-            const exported = await service.export(id!);
-            const data = { ...exported, execute_batch: batchCalldata(exported.plan) };
+            const parsed = exportFormatSchema.safeParse(v.format ?? 'coinbase');
+            if (!parsed.success) throw new ToolError('CONFIG', 'Unknown export format.');
+            const data = await service.export(id!, parsed.data);
             if (v.out) {
-              writeFileSync(v.out, JSON.stringify(response('export', data), null, 2), {
+              writeFileSync(v.out, JSON.stringify(data.artifact, null, 2), {
                 flag: 'wx',
                 mode: 0o600,
               });

@@ -49,6 +49,7 @@ export type Plan = {
   expires_at: string;
   chain_id: 8453;
   account: Address;
+  account_type?: Config['signer']['account_type'];
   market: MarketKey;
   block: string;
   block_hash: Hex;
@@ -299,6 +300,7 @@ export function buildPlan(
     expires_at: new Date(now.getTime() + c.limits.plan_ttl_seconds * 1000).toISOString(),
     chain_id: 8453,
     account: s.account,
+    account_type: c.signer.account_type,
     market: s.market,
     block: s.block.toString(),
     block_hash: s.blockHash,

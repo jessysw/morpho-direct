@@ -3,6 +3,7 @@ import { client } from './chain/read.js';
 import { ENTRYPOINT, userOpAbi } from './chain/registry.js';
 import type { Config } from './config.js';
 import { ToolError, refuse } from './errors.js';
+import { confirmExternal } from './confirm-external.js';
 import { batchCalldata } from './simulate.js';
 import type { Store } from './store.js';
 const entryAbi = parseAbi([
@@ -14,18 +15,28 @@ export async function confirm(
   c: Config,
   store: Store,
   id: string,
-  input: { tx?: string; userOp?: string } = {},
+  input: { tx?: string | string[]; userOp?: string } = {},
   rpc: PublicClient = client(c, true),
 ) {
   const op = store.get(id);
   if (['succeeded', 'reverted'].includes(op.state)) return op;
   refuse(
-    ['submitting', 'submitted', 'unknown', 'exported'].includes(op.state),
+    ['submitting', 'submitted', 'unknown', 'exported', 'partial'].includes(op.state),
     'Plan has not been submitted or exported.',
   );
-  for (const h of [input.tx, input.userOp])
+  const txs = typeof input.tx === 'string' ? [input.tx] : input.tx;
+  for (const h of [...(txs ?? []), input.userOp])
     if (h && !HASH.test(h))
       throw new ToolError('REFUSED', 'Expected a 32-byte transaction or user operation hash.');
+  if (
+    op.export_format &&
+    op.export_format !== 'coinbase' &&
+    (op.plan.account_type ?? 'coinbase-smart-wallet') !== 'coinbase-smart-wallet'
+  ) {
+    refuse(!input.userOp && !op.attempt_key, 'External exports require transaction hashes.');
+    return confirmExternal(store, op, txs, rpc);
+  }
+  refuse(!txs || txs.length <= 1, 'Coinbase batch confirmation takes one transaction hash.');
   const hash = input.userOp ?? op.user_op_hash;
   if (op.user_op_hash && input.userOp)
     refuse(
@@ -39,7 +50,7 @@ export async function confirm(
   try {
     if ((await rpc.getChainId()) !== 8453)
       throw new ToolError('CHAIN', 'Confirmation RPC is not Base.');
-    let txHash = input.tx as Hex | undefined;
+    let txHash = (txs?.[0] ?? op.tx_hash) as Hex | undefined;
     const head = await rpc.getBlockNumber();
     if (!txHash && hash) {
       // Scan from the persisted attempt block, in bounded chunks. Never forget a

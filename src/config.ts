@@ -47,6 +47,9 @@ export const configSchema = z
       .object({
         kind: z.enum(['cdp-embedded', 'unsigned-export']),
         account: address,
+        account_type: z
+          .enum(['coinbase-smart-wallet', 'eoa', 'safe'])
+          .default('coinbase-smart-wallet'),
         cdp_project_id: z.string().uuid().optional(),
         use_paymaster: z.boolean().default(false),
         approval_port: z.number().int().min(1024).max(65535).default(8787),
@@ -102,6 +105,8 @@ export function validateConfig(input: unknown): Config {
   if ('self' in c.receivers) throw new ToolError('CONFIG', 'self is a reserved receiver name.');
   if (c.signer.kind === 'cdp-embedded' && !c.signer.cdp_project_id)
     throw new ToolError('CONFIG', 'cdp-embedded requires your own cdp_project_id.');
+  if (c.signer.kind === 'cdp-embedded' && c.signer.account_type !== 'coinbase-smart-wallet')
+    throw new ToolError('CONFIG', 'CDP approval requires account_type = "coinbase-smart-wallet".');
   return c;
 }
 export function configPath(path?: string): string {
@@ -161,7 +166,8 @@ rpc_url_env = "MORPHO_DIRECT_RPC_URL"
 
 [signer]
 kind = "unsigned-export"
-# Replace with YOUR deployed Coinbase Smart Wallet-compatible account.
+# account_type = "coinbase-smart-wallet" (default), "eoa", or "safe".
+# Replace with YOUR account on Base.
 account = "0xYOUR_ACCOUNT"
 # For local browser signing: kind = "cdp-embedded", plus your CDP project UUID.
 # cdp_project_id = "YOUR_PROJECT_UUID"

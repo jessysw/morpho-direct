@@ -20,6 +20,7 @@ export const planSchema = z
     expires_at: z.iso.datetime(),
     chain_id: z.literal(8453),
     account: address,
+    account_type: z.enum(['coinbase-smart-wallet', 'eoa', 'safe']).optional(),
     market,
     block: integer,
     block_hash: hash,
@@ -83,10 +84,13 @@ export const operationSchema = z
       'succeeded',
       'reverted',
       'exported',
+      'partial',
     ]),
     simulation: simulationSchema.nullable(),
     user_op_hash: hash.nullable(),
     tx_hash: hash.nullable(),
+    tx_hashes: z.array(hash).optional(),
+    export_format: z.enum(['coinbase', 'generic', 'safe']).nullable().optional(),
     start_block: integer.nullable(),
     attempt_key: z.string().uuid().nullable(),
     outcome: z.record(z.string(), z.unknown()).nullable(),
@@ -113,7 +117,9 @@ export const dataSchemas = {
   ops: z.array(operationSchema),
   export: z.union([
     operationSchema.extend({
-      execute_batch: hex,
+      execute_batch: hex.optional(),
+      format: z.enum(['coinbase', 'generic', 'safe']).optional(),
+      artifact: z.record(z.string(), z.unknown()).optional(),
       warning: z.string(),
       calls: z.array(callSchema),
       chain_id: z.literal(8453),
@@ -205,6 +211,11 @@ export function humanOutput(kind: OutputKind, value: unknown): string {
     ];
     if (op.data.user_op_hash) lines.push(`User operation: ${op.data.user_op_hash}`);
     if (op.data.tx_hash) lines.push(`Transaction: ${op.data.tx_hash}`);
+    if ('warning' in op.data) lines.push(`Warning: ${String(op.data.warning)}`);
+    if (op.data.state === 'partial')
+      lines.push(
+        'Partially executed. Do not resume this plan; reconcile pending hashes, then create a new plan from current state.',
+      );
     if ('note' in op.data) lines.push(String(op.data.note));
     if (op.data.outcome?.position_read)
       lines.push(`Position observation: ${JSON.stringify(op.data.outcome.position_read, null, 2)}`);
@@ -214,7 +225,7 @@ export function humanOutput(kind: OutputKind, value: unknown): string {
       lines.push(
         `Next: morpho-direct approve ${p.plan_id}\nNo transaction has been signed or submitted.`,
       );
-    if (['submitting', 'submitted', 'unknown', 'exported'].includes(op.data.state))
+    if (['submitting', 'submitted', 'unknown', 'exported', 'partial'].includes(op.data.state))
       lines.push(`Next: morpho-direct confirm ${p.plan_id}\nDo not sign this plan again.`);
     return lines.join('\n');
   }

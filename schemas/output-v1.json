@@ -255,17 +255,38 @@
                 "tx_hash": {
                   "$ref": "#/$defs/__schema15"
                 },
-                "start_block": {
+                "tx_hashes": {
                   "$ref": "#/$defs/__schema16"
                 },
-                "attempt_key": {
+                "export_format": {
                   "$ref": "#/$defs/__schema17"
                 },
-                "outcome": {
+                "start_block": {
                   "$ref": "#/$defs/__schema18"
+                },
+                "attempt_key": {
+                  "$ref": "#/$defs/__schema19"
+                },
+                "outcome": {
+                  "$ref": "#/$defs/__schema20"
                 },
                 "execute_batch": {
                   "$ref": "#/$defs/__schema11"
+                },
+                "format": {
+                  "type": "string",
+                  "enum": [
+                    "coinbase",
+                    "generic",
+                    "safe"
+                  ]
+                },
+                "artifact": {
+                  "type": "object",
+                  "propertyNames": {
+                    "type": "string"
+                  },
+                  "additionalProperties": {}
                 },
                 "warning": {
                   "type": "string"
@@ -293,14 +314,13 @@
                 "start_block",
                 "attempt_key",
                 "outcome",
-                "execute_batch",
                 "warning",
                 "calls",
                 "chain_id",
                 "account"
               ],
               "additionalProperties": {
-                "$ref": "#/$defs/__schema19"
+                "$ref": "#/$defs/__schema21"
               }
             },
             {
@@ -912,14 +932,20 @@
         "tx_hash": {
           "$ref": "#/$defs/__schema15"
         },
-        "start_block": {
+        "tx_hashes": {
           "$ref": "#/$defs/__schema16"
         },
-        "attempt_key": {
+        "export_format": {
           "$ref": "#/$defs/__schema17"
         },
-        "outcome": {
+        "start_block": {
           "$ref": "#/$defs/__schema18"
+        },
+        "attempt_key": {
+          "$ref": "#/$defs/__schema19"
+        },
+        "outcome": {
+          "$ref": "#/$defs/__schema20"
         }
       },
       "required": [
@@ -933,7 +959,7 @@
         "outcome"
       ],
       "additionalProperties": {
-        "$ref": "#/$defs/__schema19"
+        "$ref": "#/$defs/__schema21"
       }
     },
     "__schema7": {
@@ -962,6 +988,14 @@
         },
         "account": {
           "$ref": "#/$defs/__schema2"
+        },
+        "account_type": {
+          "type": "string",
+          "enum": [
+            "coinbase-smart-wallet",
+            "eoa",
+            "safe"
+          ]
         },
         "market": {
           "$ref": "#/$defs/__schema1"
@@ -1198,7 +1232,8 @@
         "unknown",
         "succeeded",
         "reverted",
-        "exported"
+        "exported",
+        "partial"
       ]
     },
     "__schema13": {
@@ -1260,6 +1295,27 @@
       ]
     },
     "__schema16": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/__schema4"
+      }
+    },
+    "__schema17": {
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "coinbase",
+            "generic",
+            "safe"
+          ]
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "__schema18": {
       "anyOf": [
         {
           "$ref": "#/$defs/__schema3"
@@ -1269,7 +1325,7 @@
         }
       ]
     },
-    "__schema17": {
+    "__schema19": {
       "anyOf": [
         {
           "type": "string",
@@ -1281,7 +1337,7 @@
         }
       ]
     },
-    "__schema18": {
+    "__schema20": {
       "anyOf": [
         {
           "type": "object",
@@ -1295,7 +1351,7 @@
         }
       ]
     },
-    "__schema19": {}
+    "__schema21": {}
   },
   "$id": "urn:morpho-direct:output:v1"
 }

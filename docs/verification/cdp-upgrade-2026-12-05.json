@@ -1,0 +1,19 @@
+{
+  "schema": 1,
+  "kind": "cdp-adapter-upgrade-attestation",
+  "attested_by": "jessysw",
+  "verified_on": "2026-12-05",
+  "runtime_fingerprint": "938622dce49df8b58c642080cfb23aba02cc07953db973d6e2e31568fc2634e9",
+  "baseline_runtime_fingerprint": "9915b87b5639cf42e5b3c3a7f49e29c995fb67e5252eea142902e0c77428ebe5",
+  "cdp_version": "0.0.134",
+  "chain_id": 8453,
+  "operation": "user-signed-and-confirmed",
+  "exact_calls_verified": true,
+  "successful_entrypoint_event_verified": true,
+  "canonical_receipt_verified": true,
+  "gas_override": "passed",
+  "local_adapter_assembly": "passed",
+  "private_evidence_retained": true,
+  "public_transaction_identifiers": false,
+  "independently_reproducible": false
+}

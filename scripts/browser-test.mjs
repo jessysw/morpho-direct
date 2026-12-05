@@ -96,7 +96,7 @@ try {
     `export const initialize=async()=>{}; export const getCurrentUser=async()=>({evmSmartAccounts:['${account}']}); export const signInWithEmail=async()=>({flowId:'synthetic'}); export const verifyEmailOTP=async()=>({}); export const signOut=async()=>{}; export const sendUserOperation=async(options)=>{ window.__submitted=options; return {userOperationHash:'${hash}'}; };`,
   );
   const bundle = await build({
-    entryPoints: ['src/approval/page.ts'],
+    entryPoints: ['packages/cdp/src/page.ts'],
     bundle: true,
     format: 'esm',
     platform: 'browser',

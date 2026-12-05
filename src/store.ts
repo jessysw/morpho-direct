@@ -1,3 +1,4 @@
+import type { ExportFormat } from './export.js';
 import { DatabaseSync } from 'node:sqlite';
 import { randomUUID } from 'node:crypto';
 import { chmodSync, mkdirSync } from 'node:fs';
@@ -15,13 +16,16 @@ export type State =
   | 'unknown'
   | 'succeeded'
   | 'reverted'
-  | 'exported';
+  | 'exported'
+  | 'partial';
 export type Operation = {
   plan: Plan;
   state: State;
   simulation: Simulation | null;
   user_op_hash: string | null;
   tx_hash: string | null;
+  tx_hashes: string[];
+  export_format: ExportFormat | null;
   start_block: string | null;
   attempt_key: string | null;
   outcome: Record<string, unknown> | null;
@@ -32,6 +36,8 @@ type Row = {
   simulation: string | null;
   user_op_hash: string | null;
   tx_hash: string | null;
+  tx_hashes: string | null;
+  export_format: ExportFormat | null;
   start_block: string | null;
   attempt_key: string | null;
   outcome: string | null;
@@ -51,6 +57,10 @@ export class Store {
     this.db.exec(`PRAGMA journal_mode=DELETE; PRAGMA synchronous=FULL;
       CREATE TABLE IF NOT EXISTS plans (id TEXT PRIMARY KEY, plan TEXT NOT NULL, state TEXT NOT NULL, simulation TEXT, user_op_hash TEXT UNIQUE, tx_hash TEXT, start_block TEXT, attempt_key TEXT, outcome TEXT);
       CREATE TABLE IF NOT EXISTS events (seq INTEGER PRIMARY KEY, plan_id TEXT, kind TEXT NOT NULL, at TEXT NOT NULL, detail TEXT NOT NULL);`);
+    const columns = this.db.prepare('PRAGMA table_info(plans)').all() as { name: string }[];
+    for (const column of ['tx_hashes', 'export_format'])
+      if (!columns.some((c) => c.name === column))
+        this.db.exec(`ALTER TABLE plans ADD COLUMN ${column} TEXT`);
   }
   event(id: string | null, kind: string, detail: Record<string, unknown> = {}) {
     this.db
@@ -75,6 +85,8 @@ export class Store {
       simulation: r.simulation ? JSON.parse(r.simulation) : null,
       user_op_hash: r.user_op_hash,
       tx_hash: r.tx_hash,
+      tx_hashes: r.tx_hashes ? JSON.parse(r.tx_hashes) : [],
+      export_format: r.export_format,
       start_block: r.start_block,
       attempt_key: r.attempt_key,
       outcome: r.outcome ? JSON.parse(r.outcome) : null,
@@ -112,7 +124,7 @@ export class Store {
     try {
       const active = this.db
         .prepare(
-          "SELECT id FROM plans WHERE state IN ('submitting','submitted','unknown','exported') AND id != ?",
+          "SELECT id FROM plans WHERE (state IN ('submitting','submitted','unknown','exported') OR (state='partial' AND json_extract(outcome,'$.unresolved')=1)) AND id != ?",
         )
         .get(id);
       if (active)
@@ -150,13 +162,13 @@ export class Store {
   }
   finish(
     id: string,
-    state: 'succeeded' | 'reverted',
+    state: 'succeeded' | 'reverted' | 'partial',
     tx: string,
     outcome: Record<string, unknown>,
   ) {
     const r = this.db
       .prepare(
-        "UPDATE plans SET state=?,tx_hash=?,outcome=? WHERE id=? AND state IN ('submitting','submitted','unknown','exported')",
+        "UPDATE plans SET state=?,tx_hash=?,outcome=? WHERE id=? AND state IN ('submitting','submitted','unknown','exported','partial')",
       )
       .run(state, tx, JSON.stringify(outcome), id);
     if (r.changes !== 1) throw new ToolError('STATE', 'Cannot confirm this operation state.');
@@ -165,20 +177,20 @@ export class Store {
   attachPosition(id: string, observation: Record<string, unknown>) {
     const result = this.db
       .prepare(
-        "UPDATE plans SET outcome=json_set(outcome,'$.position_read',json(?)) WHERE id=? AND state IN ('succeeded','reverted')",
+        "UPDATE plans SET outcome=json_set(outcome,'$.position_read',json(?)) WHERE id=? AND state IN ('succeeded','reverted','partial')",
       )
       .run(JSON.stringify(observation), id);
     if (result.changes !== 1)
       throw new ToolError('STATE', 'Only confirmed operations can receive a position observation.');
     this.event(id, 'position_read', observation);
   }
-  export(id: string) {
+  export(id: string, format: ExportFormat = 'coinbase') {
     this.db.exec('BEGIN IMMEDIATE');
     try {
       if (
         this.db
           .prepare(
-            "SELECT id FROM plans WHERE state IN ('submitting','submitted','unknown','exported') AND id != ?",
+            "SELECT id FROM plans WHERE (state IN ('submitting','submitted','unknown','exported') OR (state='partial' AND json_extract(outcome,'$.unresolved')=1)) AND id != ?",
           )
           .get(id)
       )
@@ -187,12 +199,34 @@ export class Store {
           'Resolve the previous active operation before exporting another.',
         );
       this.transition(id, ['simulated'], 'exported');
-      this.db.prepare('UPDATE plans SET start_block=? WHERE id=?').run(this.get(id).plan.block, id);
+      this.db
+        .prepare('UPDATE plans SET start_block=?,export_format=? WHERE id=?')
+        .run((BigInt(this.get(id).simulation!.block) + 1n).toString(), format, id);
       this.db.exec('COMMIT');
     } catch (e) {
       this.db.exec('ROLLBACK');
       throw e;
     }
+  }
+  recordExternal(
+    id: string,
+    hashes: string[],
+    state: 'succeeded' | 'reverted' | 'partial' | 'unknown',
+    outcome: Record<string, unknown> | null,
+  ) {
+    this.db.exec('BEGIN IMMEDIATE');
+    try {
+      this.recordHashes(id, hashes);
+      if (state === 'unknown') this.transition(id, [this.get(id).state], 'unknown');
+      else this.finish(id, state, hashes[Number(outcome!.verified_transactions) - 1]!, outcome!);
+      this.db.exec('COMMIT');
+    } catch (error) {
+      this.db.exec('ROLLBACK');
+      throw error;
+    }
+  }
+  private recordHashes(id: string, hashes: string[]) {
+    this.db.prepare('UPDATE plans SET tx_hashes=? WHERE id=?').run(JSON.stringify(hashes), id);
   }
   close() {
     this.db.close();

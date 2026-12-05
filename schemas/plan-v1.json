@@ -27,6 +27,14 @@
     "account": {
       "$ref": "#/$defs/__schema0"
     },
+    "account_type": {
+      "type": "string",
+      "enum": [
+        "coinbase-smart-wallet",
+        "eoa",
+        "safe"
+      ]
+    },
     "market": {
       "type": "string",
       "enum": [

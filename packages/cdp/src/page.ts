@@ -6,7 +6,7 @@ import {
   sendUserOperation,
   signOut,
 } from '@coinbase/cdp-core';
-import type { Operation } from '../store.js';
+import type { Operation } from '../../../src/store.js';
 
 type View = Operation & { project_id: string; use_paymaster: boolean };
 const token = location.hash.slice(1);

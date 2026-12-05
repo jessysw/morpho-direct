@@ -1,0 +1,11 @@
+# CDP adapter upgrade verification — 2026-12-05
+
+One user-reviewed and user-signed Base mainnet collateral-addition operation completed through the separate `morpho-direct-cdp` adapter using unmodified `@coinbase/cdp-core@0.0.134`. The browser page was assembled locally before execution. Its cached inputs and outputs were revalidated, and the launch-time runtime fingerprint matches the current implementation.
+
+Read-only verification independently checked the canonical receipt with more than three block inclusions, the exact account batch calldata, the EntryPoint-computed user-operation hash, matching nonce and successful `UserOperationEvent`. The two calls were a bounded token approval followed by collateral supply. A subsequent chain read verified the expected collateral increase, zero borrow shares and zero remaining collateral-token allowance. The collateral remains in the user's position; this test did not borrow, withdraw it, or claim a full position round trip.
+
+The onchain call-gas limit was consistent with the sum of both requested per-call overrides plus provider overhead. The separate real-SDK mocked HTTP-transport test verifies that distinct per-call `overrideGasLimit` values survive request serialization. The live receipt alone does not expose that HTTP request. The SDK patch is absent. Gas allocation remains unchanged: the whole-batch estimate is still forwarded conservatively on each call; this run establishes no gas-efficiency improvement. No paymaster was used.
+
+The [machine-readable upgrade attestation](cdp-upgrade-2026-12-05.json) binds this result to the tested runtime and to the [historical 2026-12-04 round trips](live-2026-12-04.md). The old round trips retain their old SDK/runtime identity. This single upgraded operation does not re-verify both market lifecycles, Safe web UI import, live EOA/Safe signing, or later source/dependency changes.
+
+Identifying receipts, the plan and detailed execution proof are retained privately. No wallet/project identifiers, exact asset quantities or transaction hashes are published here. This is a maintainer attestation supported by private evidence, not an independently reproducible public proof or an external audit. Stable registry publication remains a separate step.

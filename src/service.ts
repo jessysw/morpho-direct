@@ -7,6 +7,7 @@ import { buildPlan, canonical, type Intent, type Plan, type Simulation } from '.
 import { repayMinimum, units, WAD } from './morpho/math.js';
 import { simulate } from './simulate.js';
 import type { Store } from './store.js';
+import { exportArtifact, type ExportFormat } from './export.js';
 import { confirm } from './confirm.js';
 
 export class Service {
@@ -54,6 +55,11 @@ export class Service {
     }
     const snapshot = await this.read(p.market);
     const fresh = buildPlan(this.config, snapshot, p.intent, p.source);
+    refuse(
+      p.account.toLowerCase() === fresh.account.toLowerCase() &&
+        (p.account_type ?? 'coinbase-smart-wallet') === fresh.account_type,
+      'Account or account type changed. Create a new plan.',
+    );
     // Repay-all interest grows. Keep the exact originally approved allowance, only
     // while it still covers current debt plus the minimum inclusion cushion.
     const normalized = fresh.calls.map((call, index) => {
@@ -105,23 +111,26 @@ export class Service {
     this.store.simulated(id, simulation);
     return { ...this.store.get(id), current_projection: fresh.projection };
   }
-  async export(id: string) {
+  async export(id: string, format: ExportFormat = 'coinbase') {
     const stored = this.store.get(id);
-    // Rewriting the exact same unsigned artifact does not authorize another send.
-    // This also recovers from an output-file failure after the export was locked.
+    const artifact = exportArtifact(stored.plan, format);
+    if (stored.state === 'exported')
+      refuse(
+        (stored.export_format ?? 'coinbase') === format,
+        'An exported plan cannot change format.',
+      );
     const op = stored.state === 'exported' ? stored : await this.revalidate(id);
-    if (stored.state !== 'exported') this.store.export(id);
+    if (stored.state !== 'exported') this.store.export(id, format);
     return {
       ...op,
       state: 'exported',
-      warning:
-        'Only for a deployed Coinbase Smart Wallet-compatible account. Not an EOA or Safe transaction format. Export is unsigned and can be copied: this tool cannot prevent external replay. Do not sign twice.',
+      ...artifact,
       chain_id: 8453,
       account: op.plan.account,
       calls: op.plan.calls,
     };
   }
-  async confirm(id: string, tx?: string, userOp?: string) {
+  async confirm(id: string, tx?: string | string[], userOp?: string) {
     const result = await confirm(
       this.config,
       this.store,
@@ -129,7 +138,7 @@ export class Service {
       { tx, userOp },
       this.confirmationRpc ?? client(this.config, true),
     );
-    if (!['succeeded', 'reverted'].includes(result.state)) return result;
+    if (!['succeeded', 'reverted', 'partial'].includes(result.state)) return result;
     // Refresh failure must not undo a proven outcome or permit a resend.
     try {
       const snapshot = await this.read(result.plan.market);
@@ -153,9 +162,15 @@ export class Service {
   }
   async reconcileApproval(id: string) {
     const op = this.store.get(id);
-    return ['submitting', 'submitted', 'unknown', 'exported', 'succeeded', 'reverted'].includes(
-      op.state,
-    )
+    return [
+      'submitting',
+      'submitted',
+      'unknown',
+      'exported',
+      'succeeded',
+      'reverted',
+      'partial',
+    ].includes(op.state)
       ? this.confirm(id)
       : null;
   }

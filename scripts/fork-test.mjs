@@ -1,5 +1,7 @@
 // All writes are to a child Anvil process on 127.0.0.1. The upstream is read-only.
 import assert from 'node:assert/strict';
+import { ToolError } from '../dist/errors.js';
+import { verifyExports } from './fork-exports.mjs';
 import { spawn } from 'node:child_process';
 import { createServer } from 'node:net';
 import { mkdtemp, mkdir, writeFile, rm } from 'node:fs/promises';
@@ -397,6 +399,17 @@ try {
   assert.equal(after.balances.cbBTC, before.balances.cbBTC);
   assert.equal(after.balances.USDC, before.balances.USDC);
   check('failed batch refuses simulation and atomically rolls back all earlier calls');
+  stage = 'generic EOA and Safe export verification';
+  await verifyExports({
+    rpc,
+    send,
+    mine,
+    owner,
+    check,
+    setStage: (value) => {
+      stage = value;
+    },
+  });
   await mkdir('artifacts', { recursive: true });
   await writeFile(
     'artifacts/fork-results.json',
@@ -420,7 +433,7 @@ try {
 } catch (error) {
   // Avoid echoing provider errors, URLs, ephemeral signing material or wallet history.
   console.error(
-    `Fork verification failed at: ${stage}. ${error instanceof assert.AssertionError ? error.message : 'Check the pinned block, RPC availability and test assumptions.'}`,
+    `Fork verification failed at: ${stage}. ${error instanceof assert.AssertionError || error instanceof ToolError ? error.message : 'Check the pinned block, RPC availability and test assumptions.'}`,
   );
   process.exitCode = 1;
 } finally {

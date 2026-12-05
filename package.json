@@ -1,7 +1,7 @@
 {
   "name": "morpho-direct",
-  "version": "0.1.0-dev.1",
-  "private": true,
+  "version": "0.1.0",
+  "private": false,
   "description": "Local-first Morpho borrowing on Base. CLI and read/plan-only MCP; user-controlled signing.",
   "type": "module",
   "license": "Apache-2.0",
@@ -32,10 +32,10 @@
     "CONTRIBUTING.md"
   ],
   "scripts": {
-    "build": "node scripts/clean-build.mjs && tsc && node scripts/build-schemas.mjs && node scripts/build-browser.mjs && node scripts/collect-licenses.mjs",
+    "build": "node scripts/clean-build.mjs && tsc && node scripts/build-schemas.mjs && npm run build --workspace=morpho-direct-cdp && node scripts/collect-licenses.mjs",
     "typecheck": "tsc --noEmit && tsc -p tsconfig.test.json",
     "test": "npm run build && vitest run",
-    "lint": "biome check src test scripts",
+    "lint": "biome check src test scripts packages/cdp/src packages/cdp/build.mjs",
     "check": "npm run typecheck && npm run lint && npm test",
     "prepack": "npm run build",
     "test:browser": "node scripts/browser-test.mjs",
@@ -51,19 +51,15 @@
   },
   "devDependencies": {
     "@biomejs/biome": "2.4.6",
-    "@coinbase/cdp-core": "0.0.133",
     "@morpho-org/blue-sdk": "8.4.2",
     "@playwright/test": "1.65.2",
     "@types/node": "24.10.1",
     "ajv": "8.20.0",
     "esbuild": "0.28.2",
-    "react": "19.3.1",
     "typescript": "5.9.3",
     "vitest": "5.1.2"
   },
-  "overrides": {
-    "@solana/web3.js": {
-      "jayson": "5.1.0"
-    }
-  }
+  "workspaces": [
+    "packages/cdp"
+  ]
 }

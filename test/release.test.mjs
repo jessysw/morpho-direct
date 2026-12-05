@@ -75,3 +75,32 @@ describe('redacted live release evidence', () => {
       expect(validateLiveAttestation(report, fingerprint)).not.toEqual([]);
   });
 });
+
+it('requires a new runtime-bound user-signed upgrade statement, not the old live result', async () => {
+  const { validateUpgradeAttestation } = await import('../scripts/live-attestation.mjs');
+  expect(validateUpgradeAttestation(evidence, fingerprint, fingerprint)).not.toEqual([]);
+  const upgrade = {
+    schema: 1,
+    kind: 'cdp-adapter-upgrade-attestation',
+    attested_by: 'jessysw',
+    verified_on: '2026-12-05',
+    runtime_fingerprint: '1'.repeat(64),
+    baseline_runtime_fingerprint: fingerprint,
+    cdp_version: '0.0.134',
+    chain_id: 8453,
+    operation: 'user-signed-and-confirmed',
+    exact_calls_verified: true,
+    successful_entrypoint_event_verified: true,
+    canonical_receipt_verified: true,
+    gas_override: 'passed',
+    local_adapter_assembly: 'passed',
+    private_evidence_retained: true,
+    public_transaction_identifiers: false,
+    independently_reproducible: false,
+  };
+  expect(validateUpgradeAttestation(upgrade, '1'.repeat(64), fingerprint)).toEqual([]);
+  expect(validateUpgradeAttestation(upgrade, '2'.repeat(64), fingerprint)).not.toEqual([]);
+  expect(
+    validateUpgradeAttestation({ ...upgrade, operation: 'submitted' }, '1'.repeat(64), fingerprint),
+  ).not.toEqual([]);
+});

@@ -6,7 +6,15 @@ Configuration contains public identities and policy, not private keys or API sec
 
 The default signer is `unsigned-export` so an initial config cannot silently enable signing. Account addresses must pass strict viem validation. Native gas reserve is 0.0005 ETH; max LTV 0.75; notice LTV 0.70; plan lifetime 600 seconds. Per-action caps apply to all actions, including close. These are software defaults, not financial recommendations.
 
+## Export account types
+
+`signer.account_type` is `coinbase-smart-wallet` by default for existing configs. Select `eoa` for a plain EOA, or `safe` for a deployed Safe. The account must hold the collateral and own the Morpho position. `kind = "unsigned-export"` never signs. EOA/Safe call simulation requires `eth_simulateV1` and checks the whole ordered sequence in one stateful request; there is no unsafe fallback to independent calls. It does not validate wallet signatures/owners or guarantee future inclusion.
+
+`export --format safe --out batch.json` creates the raw Safe Transaction Builder file. `--format generic` creates the ordered generic call file. `--format coinbase` retains the Coinbase `executeBatch` option. Safe receipt verification currently supports `execTransaction`, zero refund, and direct calls or v1.4.1 canonical Base MultiSendCallOnly. UI import and live Safe execution are not claimed as tested.
+
 ## CDP browser signer
+
+Install the optional `morpho-direct-cdp` adapter beside the core; see its [npm override and React peer instructions](../packages/cdp/README.md). The page is bundled on first approval into your local owner-only cache. No author service serves it.
 
 Use your **own dedicated CDP project**, an already created/deployed smart account, and the owning email. Configure:
 

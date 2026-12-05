@@ -30,6 +30,14 @@
         "account": {
           "$ref": "#/$defs/__schema0"
         },
+        "account_type": {
+          "type": "string",
+          "enum": [
+            "coinbase-smart-wallet",
+            "eoa",
+            "safe"
+          ]
+        },
         "market": {
           "type": "string",
           "enum": [
@@ -232,7 +240,8 @@
         "unknown",
         "succeeded",
         "reverted",
-        "exported"
+        "exported",
+        "partial"
       ]
     },
     "simulation": {
@@ -287,6 +296,27 @@
       "anyOf": [
         {
           "$ref": "#/$defs/__schema2"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "tx_hashes": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/__schema2"
+      }
+    },
+    "export_format": {
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "coinbase",
+            "generic",
+            "safe"
+          ]
         },
         {
           "type": "null"
