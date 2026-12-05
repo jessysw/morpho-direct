@@ -169,11 +169,14 @@ try {
     ),
     /jayson 5.1.0/,
   );
+  // Run the exact documented command: a dot in web3.js must remain in the key.
+  await exec('npm', ['pkg', 'set', 'overrides[@solana/web3.js].jayson=5.1.0'], {
+    cwd: consumer,
+  });
   const consumerManifest = JSON.parse(await readFile(join(consumer, 'package.json'), 'utf8'));
-  consumerManifest.overrides = JSON.parse(
-    await readFile('packages/cdp/package.json', 'utf8'),
-  ).overrides;
-  await writeFile(join(consumer, 'package.json'), JSON.stringify(consumerManifest));
+  assert.deepEqual(consumerManifest.overrides, {
+    '@solana/web3.js': { jayson: '5.1.0' },
+  });
   await rm(join(consumer, 'node_modules'), { recursive: true, force: true });
   await rm(join(consumer, 'package-lock.json'), { force: true });
   await exec(

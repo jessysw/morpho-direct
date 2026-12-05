@@ -4,7 +4,7 @@
 
 [![Checks](https://github.com/jessysw/morpho-direct/actions/workflows/ci.yml/badge.svg)](https://github.com/jessysw/morpho-direct/actions/workflows/ci.yml)
 
-**Version 0.1.0 · experimental and unaudited.** User-signed Base mainnet borrow → partial repay → close round trips were completed on both supported markets on 2026-12-04. This is not an audit or a production safety guarantee. Those round trips cover the old runtime. A separate [user-signed collateral-addition operation](docs/verification/cdp-upgrade-2026-12-05.md) verified the new unmodified CDP 0.0.134 adapter on 2026-12-05. Read the [verification scope and limits](docs/verification/live-2026-12-04.md).
+**Version 0.1.1 · experimental and unaudited.** User-signed Base mainnet borrow → partial repay → close round trips were completed on both supported markets on 2026-12-04. This is not an audit or a production safety guarantee. Those round trips cover the old runtime. A separate [user-signed collateral-addition operation](docs/verification/cdp-upgrade-2026-12-05.md) verified the new unmodified CDP 0.0.134 adapter on 2026-12-05. Read the [verification scope and limits](docs/verification/live-2026-12-04.md).
 
 ## Why this exists
 
@@ -38,15 +38,15 @@ Install the core in a local project. It has no Coinbase SDK dependency:
 ```sh
 mkdir my-morpho && cd my-morpho
 npm init -y
-npm install morpho-direct@0.1.0
+npm install morpho-direct@0.1.1
 npx morpho-direct --help
 ```
 
 For browser signing with CDP, add the optional adapter in the **same project**. npm applies dependency overrides only from the consuming project's manifest:
 
 ```sh
-npm pkg set 'overrides.@solana/web3.js.jayson=5.1.0'
-npm install morpho-direct-cdp@0.1.0 react@19.3.1
+npm pkg set 'overrides[@solana/web3.js].jayson=5.1.0'
+npm install morpho-direct-cdp@0.1.1 react@19.3.1
 ```
 
 Use `npx morpho-direct` in place of `morpho-direct` in the examples below. Global adapter installation is not a tested setup.

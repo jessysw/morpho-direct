@@ -1,6 +1,6 @@
 {
   "name": "morpho-direct",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "private": false,
   "description": "Local-first Morpho borrowing on Base. CLI and read/plan-only MCP; user-controlled signing.",
   "type": "module",

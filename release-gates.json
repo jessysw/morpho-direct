@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "candidate": "0.1.0",
+  "candidate": "0.1.1",
   "real_wallet_verification": {
     "status": "passed",
     "execution": "completed-private",
