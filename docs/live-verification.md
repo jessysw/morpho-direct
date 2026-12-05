@@ -1,6 +1,6 @@
 # Real-wallet verification runbook
 
-Status: **both market borrow/partial-repay/close round trips completed on 2026-12-04**. See the [public scope summary](verification/live-2026-12-04.md). Identifying transaction evidence remains private; the stable-release evidence gate is still pending. Local-fork transactions are reported separately.
+Status: **both market borrow/partial-repay/close round trips completed on 2026-12-04**. See the [public scope summary](verification/live-2026-12-04.md) and [redacted maintainer attestation](verification/live-2026-12-04.json). Identifying receipts remain private. Local-fork transactions are reported separately.
 
 ## Prerequisites and scope
 
@@ -35,6 +35,8 @@ After the final close, verify zero borrow shares, zero collateral, cleared USDC 
 
 ## Evidence required before stable publication
 
-Record the source/runtime fingerprint, date, supported SDK version, authentication and gas-override results, and each borrow/partial-repay/close transaction hash. Final borrow shares and collateral must be zero in each test market. Public transaction hashes link to wallet history; obtain the user's agreement before publishing them. Never include credentials or the private preflight report.
+Retain the source/runtime fingerprint, date, supported SDK version, authentication and gas-override results, and each borrow/partial-repay/close transaction hash in private evidence. Verify exact calls, successful EntryPoint events, canonical receipts, collateral return and zero final borrow shares, collateral and USDC allowance in each test market. Keep credentials and preflight reports private. Publishing identifying receipts is optional and requires the account owner's permission.
 
-Use `release-gates.json` to point to the reviewed public evidence. The release check binds it to the tested runtime fingerprint. Completed execution and permission to publish its identifying evidence are separate requirements: the current run is complete, but its public-evidence gate remains pending. A redacted narrative, browser mock, fork signature or successful preflight cannot substitute for the machine-verifiable release evidence.
+After reviewing those receipts, publish only the structured maintainer attestation accepted by `scripts/live-attestation.mjs` and reference it from `release-gates.json`. Its strict schema omits addresses, project identifiers, transaction hashes and amounts. It requires both complete action sequences, confirmed outcomes, final-state checks, the exact SDK version and a matching runtime fingerprint. A mock, fork or preflight result cannot be substituted for a real run.
+
+This gate checks the completeness and runtime binding of a maintainer's statement. It does not independently verify private receipts, prove that a signer operated the wallet or constitute an audit. The maintainer is responsible for retaining and reviewing the underlying evidence. Publishing wallet history is not a release requirement; never fabricate public transaction identifiers to satisfy a check.

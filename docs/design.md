@@ -64,7 +64,7 @@ Limits: the program cannot guarantee global exactly-once behavior across deleted
 
 ## Roadmap
 
-The pinned Base-fork regression suite and user-signed live borrow/partial-repay/close round trips on both markets are complete. The live run used already-supplied test collateral; initial supply/wrapping is covered by the fork suite. Remaining v0.1 release gates include SDK redistribution permission and consented public transaction evidence for the completed run. Independent review is recommended; no external audit is claimed. See the acceptance matrix and release checks.
+The pinned Base-fork regression suite and user-signed live borrow/partial-repay/close round trips on both markets are complete. The live run used already-supplied test collateral; initial supply/wrapping is covered by the fork suite. The live gate accepts a reviewed redacted maintainer attestation bound to the tested runtime; identifying receipts remain private. Remaining v0.1 release work includes SDK redistribution permission and npm publishing setup. Independent review is recommended; no external audit is claimed. See the acceptance matrix and release checks.
 
 v0.2 candidate: optional Coinbase funding adapter with persist-before-send idempotency, query-before-retry and a user-owned transfer key. It is absent from this version; there are no placeholder execute endpoints.
 

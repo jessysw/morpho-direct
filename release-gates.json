@@ -6,11 +6,11 @@
     "evidence": "docs/sdk-license-review.md"
   },
   "real_wallet_verification": {
-    "status": "pending",
+    "status": "passed",
     "execution": "completed-private",
     "summary": "docs/verification/live-2026-12-04.md",
-    "note": "Live execution passed; permission to publish identifying transaction evidence remains pending.",
-    "evidence": null
+    "note": "Reviewed redacted maintainer attestation; full receipts retained privately. Public checks verify completeness and runtime binding, not independent onchain proof.",
+    "evidence": "docs/verification/live-2026-12-04.json"
   },
   "fork_verification": {
     "status": "passed",

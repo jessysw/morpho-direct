@@ -5,7 +5,7 @@
 ## Completed (2026-12-04)
 
 - Six user-signed Base mainnet operations completed the borrow/partial-repay/close sequence on both markets. Zero final debt shares, collateral and USDC allowance were verified. cbBTC returned to the configured account; WETH withdrawal, unwrap and native ETH receipt at a configured receiver were verified. Existing test collateral was supplied outside this implementation. One unavailable receipt query recovered through transaction-hash confirmation without another signature. These live results are distinct from the fork results below.
-- Type checks, lint, clean production build and 54 offline unit/integration tests. Coverage includes bigint math against the official Morpho SDK, policy, calldata, pinned/stale/reorganized reads, persistent locks, confirmation identity, JSON schemas, CLI exit codes 0–5 and all 12 MCP tool output boundaries.
+- Type checks, lint, clean production build and 58 offline unit/integration tests. Coverage includes bigint math against the official Morpho SDK, policy, calldata, pinned/stale/reorganized reads, persistent locks, confirmation identity, JSON schemas, CLI exit codes 0–5, all 12 MCP tool output boundaries and rejection of incomplete or identifying release attestations.
 - Production browser bundle rendering at desktop/mobile sizes with external requests blocked. A synthetic CDP adapter checks human controls, persisted submission intent, gas override and callbacks. This does not verify real authentication or CDP submission.
 - A tarball installed into an empty temporary consumer starts its CLI, negotiates its 12-tool stdio MCP interface and passes an audit of its actual installed runtime dependencies. npm may access the registry during installation/audit; the runtime smoke checks use no external network. No registry publication occurs.
 - Twelve local Base-fork scenarios use Anvil 1.10.1, a fresh ephemeral owner and a real Coinbase Smart Wallet created through the forked factory. Signed UserOperations run through EntryPoint v0.6. Existing user wallets and mainnet funds are never used.
@@ -34,7 +34,8 @@ GitHub Actions checks Linux/macOS and the browser on Linux. **Pinned Base fork**
 ## Remaining stable-release gates
 
 1. Resolve the [Frontend SDK redistribution/modification permission](../sdk-license-review.md).
-2. Record explicitly consented public transaction evidence for the completed [real-wallet verification](live-2026-12-04.md). Private receipts prove execution locally; this public narrative does not independently expose or verify those transactions. Keep the automated release gate pending while its required identifying evidence is withheld.
-3. Rerun the [release checks](../releasing.md), then configure npm provenance and publish only the reviewed stable build after every gate passes.
+2. Configure the npm publishing identity and provenance, then run the [release checks](../releasing.md) and publish only the reviewed stable build after every gate passes.
+
+The completed [real-wallet verification](live-2026-12-04.md) now has a [redacted maintainer attestation](live-2026-12-04.json). Release checks validate its required outcomes and runtime binding without publishing wallet history. The attestation is a maintainer statement backed by privately retained receipts, not independently reproducible public transaction evidence.
 
 Earlier private-system transactions do not verify this implementation. No automated check authorizes moving funds. Independent review is recommended; it has not been performed as an external audit.

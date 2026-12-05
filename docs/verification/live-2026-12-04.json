@@ -1,0 +1,69 @@
+{
+  "schema": 1,
+  "kind": "real-wallet-attestation",
+  "attested_by": "jessysw",
+  "verified_on": "2026-12-04",
+  "runtime_fingerprint": "9915b87b5639cf42e5b3c3a7f49e29c995fb67e5252eea142902e0c77428ebe5",
+  "source_commit": "82db921b1a74d671b6f1d4c6f14ed8a4c689bbcb",
+  "chain_id": 8453,
+  "cdp_version": "0.0.133",
+  "cdp_authentication": "passed",
+  "gas_override": "passed",
+  "private_evidence_retained": true,
+  "public_transaction_identifiers": false,
+  "independently_reproducible": false,
+  "initial_collateral_supply": "outside-live-test; fork-covered",
+  "initial_eth_wrap": "outside-live-test; fork-covered",
+  "native_eth_return_verified": true,
+  "unknown_recovery_verified": true,
+  "markets": [
+    {
+      "market": "cbbtc-usdc",
+      "operations": [
+        {
+          "action": "borrow",
+          "status": "confirmed"
+        },
+        {
+          "action": "partial-repay",
+          "status": "confirmed"
+        },
+        {
+          "action": "close",
+          "status": "confirmed"
+        }
+      ],
+      "exact_calls_verified": true,
+      "successful_entrypoint_events_verified": true,
+      "canonical_receipts_verified": true,
+      "final_borrow_shares": "0",
+      "final_collateral": "0",
+      "final_usdc_allowance": "0",
+      "collateral_return_verified": true
+    },
+    {
+      "market": "weth-usdc",
+      "operations": [
+        {
+          "action": "borrow",
+          "status": "confirmed"
+        },
+        {
+          "action": "partial-repay",
+          "status": "confirmed"
+        },
+        {
+          "action": "close",
+          "status": "confirmed"
+        }
+      ],
+      "exact_calls_verified": true,
+      "successful_entrypoint_events_verified": true,
+      "canonical_receipts_verified": true,
+      "final_borrow_shares": "0",
+      "final_collateral": "0",
+      "final_usdc_allowance": "0",
+      "collateral_return_verified": true
+    }
+  ]
+}

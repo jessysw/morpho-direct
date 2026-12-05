@@ -8,6 +8,8 @@ The [official Frontend SDK guide](https://coinbase.github.io/cdp-web/) documents
 
 Consequently `package.json` remains private, release checks fail closed, and no compiled browser bundle or SDK artifact is published in Git. Source availability and a successful dependency audit do not resolve this question. No contact with Coinbase has been made on the maintainer's behalf.
 
+The release-preparation recheck found the same missing metadata/text in both pinned packages. The documented `coinbase/cdp-web` repository was not accessible through GitHub's repository API, so no repository license was verified. The official integration documentation still does not establish a separate grant covering this modified bundled distribution. These observations leave the question unresolved; they are not a determination that all SDK usage is prohibited.
+
 ## Prepared question for Coinbase
 
 Please identify the license applicable to `@coinbase/cdp-core@0.0.133` and `@coinbase/cdp-api-client@0.0.133`. May an Apache-2.0 local CLI application distribute a browser bundle containing these packages? May the integration apply a narrowly scoped modification to forward the documented per-call `overrideGasLimit`, currently omitted by `sendUserOperation`? What license text/notices should accompany that distribution? If modification is not permitted, is there a supported API or upcoming release that forwards this field without modifying SDK code?

@@ -16,7 +16,7 @@ Status: 2026-12-04, `0.1.0-dev.1`. This matrix tracks the initial design's v0.1 
 | Fork integration | 12 pinned scenarios: both lifecycle round trips, interest cross-check, signed EntryPoint validation, failed inner operation, rollback, lost callback, zero-share close and exact ETH receipt | Fork signatures do not exercise CDP's hosted signing/bundler path |
 | Packaging | Clean build, local tarball consumer CLI/MCP smoke, exact direct dependency pins, notices collection | npm remains unpublished/private until gates clear |
 | Live lifecycle | Both markets: borrow, partial repay, close; zero final shares/collateral/allowance; collateral and native ETH receipt; unavailable-receipt recovery | Initial collateral supply/wrapping happened outside this implementation; full receipt evidence remains private |
-| Publication | Manual release workflow with OIDC/provenance; evidence fingerprint and pending-gate checks | Consented public live evidence, SDK permission and external npm trusted-publisher setup still required |
+| Publication | Manual release workflow with OIDC/provenance; runtime-bound redacted live attestation and fork evidence | SDK permission and external npm publishing/trusted-publisher setup still required |
 
 ## Deliberate changes from the draft
 
